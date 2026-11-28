@@ -157,13 +157,14 @@ After every edit:
      (`#scBravo` shown, canvas faded out).
    - **Pary**: `.mzchip` gives 4 / 6 / 12 `.memCard`s; a test can read each `.memFace`'s emoji
      to pair slots blind; matched pairs get `.matched`, all matched → `#memBravo`.
-   - **Co słyszysz?**: `.lzchip` gives 2 / 3 / 4 `.lisTile`s; the correct tile carries the same
-     `data-w` the game will speak; wrong tile gets `.wrong` (no solve), correct → `#lisBravo`.
+   - **Co słyszysz?**: `.lzchip` gives 2 / 3 / 4 `.lisTile`s; the correct tile carries
+     `data-ok="1"` (the spoken prompt may be a question, not the word); wrong tile gets `.wrong`
+     (no solve), correct → `#lisBravo`.
    - **Bąbelki**: after ~1.5 s `#bubField .bubble` nodes exist; a `pointerdown` on one pops it
      and bumps `#bubCount`; leaving via 🏠 stops the rAF loop (node count stays constant).
    - **Cienie**: `.hzchip` gives 2 / 3 / 4 `.shTile`s; the correct tile's emoji equals
      `#shTarget`'s (a test finds it by matching `textContent`); correct tap gets `.right` and
-     shows `#shBravo`, wrong gets `.wrong` (no solve).
+     shows `#shBravo`, wrong gets `.wrong` (no solve). Reversed rounds have `.shTile.sil`.
    - **Pianino**: `#pianoKeys .pKey` has 8 keys; a `pointerdown` on one adds `.down` and plays a
      tone. No win state.
    - **Malowanie**: `#paintTools .swatch` has 11 buttons (9 colors + 🌈 + 🧽) plus 3 `.brush`
@@ -173,7 +174,8 @@ After every edit:
    - **Stukanka**: `#whackGrid .wmHole` has 6 holes; after ~1.5 s some carry `.up`; a
      `pointerdown` on an `.up` hole bumps `#whackCount`; leaving via 🏠 stops the pop timer.
    - **Policz!**: `.czchip` gives max 3/5 → that many `.cntBtn`s; the correct button's digit
-     equals `#countItems span` count; correct → `.right` + `#countBravo`, wrong → `.wrong`.
+     equals the `#countItems span:not(.other)` count (`.other` = mixed-in pictures in "count only
+     these" rounds); correct → `.right` + `#countBravo`, wrong → `.wrong`.
    - **Co nie pasuje?**: `.ozchip` gives 4 / 6 / 9 `.oddCell`s; the odd cell has `data-odd="1"`;
      tapping it → `.right` + `#oddBravo`, others `.wrong`.
    - **Kolory**: `.szcchip` gives 2 / 3 / 4 `.sortBasket`s; the correct basket is the one whose
@@ -214,6 +216,17 @@ After every edit:
 - **Pary**: `mem` state; `deck[slot]={id,p}`, two of each `id`. `mem.lock` guards only the
   compare window; matched slots get `.matched`, solved when all pairs matched. `memLayout()`
   recomputes on resize. Grid size persists (`sk_memory` = `{c,r}`).
+- **Task variety** (`QUESTIONS`, `CAT` right after `PICS`): picture games mix several kinds of
+  round so the child keeps meeting new tasks. `CAT` = disjoint main groups (animal / eat / ride /
+  plant / thing) by PICS word; `QUESTIONS` = `{id, q, yes, no|not, lv}` — categories, animal &
+  vehicle sounds, colours, riddles. `questionPool(Q)` builds the wrong answers (`no` = groups or
+  word lists; else all PICS minus `yes` and `not`) — keep answers unambiguous, list every picture
+  that would also fit in `not`. `lv` = smallest choice count that gets the question.
+  CO SŁYSZYSZ? picks name-the-picture (5 phrasings) or a question (skips the last 12 asked);
+  CIENIE reverses 40% of rounds (colour picture on top, find its shadow: `.shTile.sil`);
+  POLICZ! mixes in another picture ("policz tylko 🍎") and, at ➕➖, missing-number equations;
+  CO NIE PASUJE? has category rounds (3 animals + 1 car → "to nie jest zwierzątko");
+  BĄBELKI 🚀 sometimes targets a whole group ("Łap tylko: ZWIERZĄTKA").
 - **Co słyszysz?**: `lis` state; `newListen()` renders `lis.count` tiles, one is `lis.target`.
   One `#lisArea` handler routes 🔊-repeat / advance-after-solve / tile-tap. Count persists
   (`sk_listen`). If TTS doesn't work (`speechWorks===false`), `lisApplyFallback()` reveals the

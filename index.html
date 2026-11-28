@@ -265,6 +265,7 @@
   #lisChoices.many .lisTile { width: clamp(88px, 28vw, 150px); height: clamp(88px, 28vw, 150px); font-size: clamp(50px, 17vw, 92px); }
   #countItems .brk { flex-basis:100%; height:0; }
   #countItems.small span { font-size: clamp(30px, 9vw, 56px); }
+  #countItems span.other.dim { opacity:0.25; }
   #countItems .eq { font-size: clamp(46px, 14vw, 84px); font-weight:800; color:#fff; letter-spacing:2px; text-shadow:0 4px 0 rgba(0,0,0,0.18); animation:none; }
   #countChoices.ten .cntBtn { width: clamp(52px, 15vw, 76px); height: clamp(52px, 15vw, 76px); font-size: clamp(26px, 8vw, 40px); }
   #sortItem.word { font-size: clamp(40px, 12vw, 72px); font-weight:900; letter-spacing:2px; filter:none;
@@ -495,6 +496,8 @@
   .shTile.wrong { animation: wrongshake 0.4s; }
   .shTile.right { animation: rightpop 0.55s cubic-bezier(.2,1.8,.4,1); }
   .shTile.dim { opacity:0.35; }
+  .shTile .shE { display:block; line-height:1; }
+  .shTile.sil .shE { filter: brightness(0) opacity(0.82); }
   #shadowGame .hint { margin-bottom: 1.5vh; }
 
   /* ══════════════ PIANINO (piano) ══════════════ */
@@ -1264,6 +1267,156 @@
     ['parasolka','☂️'],['okulary','👓'],['kapelusz','🎩'],['bucik','👟'],['czapeczka','🧢'],['plecaczek','🎒'],
     ['walizka','🧳'],['wiaderko','🪣'],['latarka','🔦'],['serce','❤️'],['dynia','🎃']
   ];
+
+  // ── task bank: lets the picture games ask many different kinds of questions
+  // (categories, animal sounds, colours, riddles) instead of always the same one.
+  // Everything is keyed by PICS words; the emoji come from PICS.
+  var PIC_BY_W = {};
+  PICS.forEach(function(p){ PIC_BY_W[p[0]] = { w:p[0], e:p[1] }; });
+  function picsOf(words){ var o = []; words.forEach(function(w){ if (PIC_BY_W[w]) o.push(PIC_BY_W[w]); }); return o; }
+  function wordsOf(){ var o = []; for (var i = 0; i < arguments.length; i++) o = o.concat(CAT[arguments[i]].words); return o; }
+  // main groups are disjoint: a picture belongs to at most one of them
+  var CAT = {
+    animal: { label:'zwierzątka', em:'🐾', not:'to nie jest zwierzątko', ask:'Gdzie jest zwierzątko?', words:
+      ['kotek','piesek','myszka','chomiczek','króliczek','lisek','niedźwiadek','panda','koala','tygrysek','lew','krówka',
+       'świnka','żabka','małpka','kurczaczek','kurka','pingwin','ptaszek','sówka','kaczuszka','łabędź','papużka','orzełek',
+       'pszczółka','biedronka','motylek','ślimak','gąsienica','mrówka','żółwik','wężyk','jaszczurka','rybka','rybka tropikalna',
+       'delfinek','wieloryb','rekin','ośmiornica','krab','słonik','żyrafka','zebra','nosorożec','hipopotam','wielbłąd','lama',
+       'kangurek','jeżyk','konik','owieczka','kózka','wilczek','szopek','foczka','indyk'] },
+    eat: { label:'jedzenie', em:'🍽️', not:'tego się nie je', ask:'Co można zjeść?', words:
+      ['jabłko','gruszka','pomarańcza','cytryna','banan','arbuz','winogrona','truskawka','wisienki','brzoskwinia','ananas',
+       'mango','kokos','kiwi','pomidorek','marchewka','kukurydza','ogórek','brokuł','ziemniak','cebulka','papryczka',
+       'chlebek','ser','jajko','naleśnik','hamburger','frytki','pizza','hot dog','kanapka','lody','lizak','cukierek',
+       'czekolada','ciastko','babeczka','pączek','tort','popcorn'] },
+    ride: { label:'pojazdy', em:'🚦', not:'to nie jest pojazd', ask:'Czym można pojechać?', words:
+      ['autko','autobus','taksówka','ciężarówka','traktorek','policja','karetka','straż','pociąg','helikopter','samolot',
+       'statek','żaglówka','rowerek','hulajnoga','rakieta'] },
+    plant: { label:'roślinki', em:'🌱', not:'to nie jest roślinka', ask:'Co rośnie w ziemi?', words:
+      ['drzewko','choinka','palma','kaktus','tulipan','różyczka','słonecznik','stokrotka','kwiatek','koniczynka'] },
+    thing: { label:'rzeczy', em:'🧰', not:'', ask:'', words:
+      ['miś','prezent','balonik','piłka','koszykówka','puchar','medal','korona','dzwoneczek','kluczyk','żaróweczka',
+       'telefon','aparat','budzik','książka','ołówek','kredka','nożyczki','farbki','gitara','bębenek','trąbka','parasolka',
+       'okulary','kapelusz','bucik','czapeczka','plecaczek','walizka','wiaderko','latarka'] }
+  };
+  // groups usable for "what doesn't belong?" (thing is too mixed to be a group)
+  var ODD_GROUPS = ['animal', 'eat', 'ride', 'plant'];
+  var PLURAL = { winogrona:1, wisienki:1, frytki:1, lody:1, nożyczki:1, farbki:1, okulary:1 };
+  function jest(w){ return PLURAL[w] ? 'są' : 'jest'; }
+
+  // questions for CO SŁYSZYSZ?: yes = right answers, no = where wrong answers come
+  // from (main groups / word lists), lv = smallest choice count that gets it
+  var LAND = ['kotek','piesek','krówka','świnka','słonik','żyrafka','zebra','konik','owieczka','lew','niedźwiadek',
+    'ślimak','jeżyk','wielbłąd','małpka','lisek','kózka','lama','nosorożec','króliczek','panda','koala','tygrysek'];
+  var QUESTIONS = [
+    // categories
+    { id:'c-animal', q:'Gdzie jest zwierzątko?', yes:CAT.animal.words, no:['eat','ride','plant','thing'], not:['miś'], lv:2 },
+    { id:'c-eat', q:'Co można zjeść? Mniam!', yes:CAT.eat.words, no:['animal','ride','plant','thing'], lv:2 },
+    { id:'c-ride', q:'Czym można pojechać?', yes:CAT.ride.words, no:['animal','eat','plant','thing'], lv:2 },
+    { id:'c-plant', q:'Co rośnie w ziemi?', yes:CAT.plant.words, no:['animal','ride','thing'], lv:3 },
+    { id:'c-fly', q:'Co umie latać?', yes:['ptaszek','sówka','papużka','orzełek','pszczółka','biedronka','motylek','samolot','helikopter','rakieta','balonik','latawiec'],
+      no:[LAND, 'eat', 'plant'], lv:3 },
+    { id:'c-swim', q:'Kto pływa w wodzie?', yes:['rybka','rybka tropikalna','delfinek','wieloryb','rekin','ośmiornica','foczka','statek','żaglówka','łabędź','kaczuszka'],
+      no:[LAND, 'eat', 'plant'], lv:3 },
+    { id:'c-sweet', q:'Co jest słodkie?', yes:['lody','lizak','cukierek','czekolada','ciastko','babeczka','pączek','tort'],
+      no:['animal','ride','plant','thing'], lv:3 },
+    { id:'c-music', q:'Na czym można grać muzykę?', yes:['gitara','bębenek','trąbka','dzwoneczek'], no:['animal','eat','ride','plant'], lv:3 },
+    { id:'c-wear', q:'Co można założyć na siebie?', yes:['okulary','kapelusz','bucik','czapeczka','korona','plecaczek'],
+      no:['animal','eat','ride','plant'], lv:4 },
+    { id:'c-fruit', q:'Gdzie jest owoc?', yes:['jabłko','gruszka','pomarańcza','cytryna','banan','arbuz','winogrona','truskawka','wisienki','brzoskwinia','ananas','mango','kiwi'],
+      no:[['marchewka','kukurydza','ogórek','brokuł','ziemniak','cebulka','papryczka','chlebek','ser','jajko','hamburger','frytki','pizza','hot dog','kanapka'], 'animal', 'ride'], lv:4 },
+    { id:'c-veg', q:'Gdzie jest warzywo?', yes:['pomidorek','marchewka','kukurydza','ogórek','brokuł','ziemniak','cebulka','papryczka'],
+      no:[['jabłko','gruszka','banan','truskawka','wisienki','winogrona','lody','ciastko','pączek','tort','chlebek','ser'], 'animal', 'thing'], lv:6 },
+    // animal sounds (wrong answers are never animals, so nothing is ambiguous)
+    { id:'s-pies', q:'Kto robi: hau, hau?', yes:['piesek'], no:['eat','ride','plant','thing'], lv:2, snd:1 },
+    { id:'s-kot', q:'Kto robi: miau, miau?', yes:['kotek'], no:['eat','ride','plant','thing'], lv:2, snd:1 },
+    { id:'s-krowa', q:'Kto robi: muuu?', yes:['krówka'], no:['eat','ride','plant','thing'], lv:2, snd:1 },
+    { id:'s-kaczka', q:'Kto robi: kwa, kwa?', yes:['kaczuszka'], no:['eat','ride','plant','thing'], lv:2, snd:1 },
+    { id:'s-swinia', q:'Kto robi: chrum, chrum?', yes:['świnka'], no:['eat','ride','plant','thing'], lv:2, snd:1 },
+    { id:'s-kura', q:'Kto robi: ko, ko, ko?', yes:['kurka'], no:['eat','ride','plant','thing'], lv:2, snd:1 },
+    { id:'s-zaba', q:'Kto robi: kum, kum?', yes:['żabka'], no:['eat','ride','plant','thing'], lv:2, snd:1 },
+    { id:'s-owca', q:'Kto robi: beee?', yes:['owieczka'], no:['eat','ride','plant','thing'], lv:2, snd:1 },
+    { id:'s-kon', q:'Kto robi: iiihaha?', yes:['konik'], no:['eat','ride','plant','thing'], lv:2, snd:1 },
+    { id:'s-pszczola', q:'Kto robi: bzzz?', yes:['pszczółka'], no:['eat','ride','plant','thing'], lv:2, snd:1 },
+    { id:'s-sowa', q:'Kto robi: hu, hu?', yes:['sówka'], no:['eat','ride','plant','thing'], lv:3, snd:1 },
+    { id:'s-lew', q:'Kto głośno ryczy: wrrrau?', yes:['lew'], no:['eat','ride','plant','thing'], lv:3, snd:1 },
+    { id:'s-auto', q:'Co robi: brum, brum?', yes:['autko'], no:['animal','eat','plant'], lv:2, snd:1 },
+    { id:'s-pociag', q:'Co robi: ciuch, ciuch?', yes:['pociąg'], no:['animal','eat','plant'], lv:2, snd:1 },
+    { id:'s-karetka', q:'Co jedzie i robi: iii-uuu, iii-uuu?', yes:['karetka','straż','policja'], no:['animal','eat','plant'], lv:3, snd:1 },
+    { id:'s-dzwon', q:'Co robi: dzyń, dzyń?', yes:['dzwoneczek'], no:['animal','eat','plant'], lv:3, snd:1 },
+    { id:'s-beben', q:'Co robi: bum, bum, bum?', yes:['bębenek'], no:['animal','eat','plant'], lv:3, snd:1 },
+    // colours (only strongly one-coloured pictures on both sides)
+    { id:'k-zolty', q:'Co jest żółte?', yes:['banan','cytryna','kurczaczek','słonecznik','gwiazdka','ser','kukurydza'],
+      no:[['jabłko','truskawka','pomidorek','serce','biedronka','żabka','ogórek','brokuł','koniczynka','marchewka','pomarańcza','dynia','winogrona','kropelka','wieloryb','świnka']], lv:3 },
+    { id:'k-czerw', q:'Co jest czerwone?', yes:['jabłko','truskawka','wisienki','pomidorek','serce','biedronka','papryczka','różyczka','straż'],
+      no:[['banan','cytryna','kurczaczek','słonecznik','żabka','ogórek','brokuł','koniczynka','winogrona','kropelka','wieloryb','świnka','śnieżynka']], lv:3 },
+    { id:'k-ziel', q:'Co jest zielone?', yes:['żabka','ogórek','brokuł','koniczynka','kaktus','jaszczurka','wężyk','kiwi'],
+      no:[['banan','cytryna','kurczaczek','jabłko','truskawka','pomidorek','serce','marchewka','pomarańcza','dynia','winogrona','kropelka','świnka']], lv:3 },
+    { id:'k-pomar', q:'Co jest pomarańczowe?', yes:['pomarańcza','marchewka','dynia'],
+      no:[['żabka','ogórek','brokuł','koniczynka','winogrona','kropelka','wieloryb','świnka','śnieżynka','serce','jabłko']], lv:4 },
+    { id:'k-nieb', q:'Co jest niebieskie?', yes:['kropelka','wieloryb'],
+      no:[['banan','cytryna','jabłko','truskawka','żabka','ogórek','marchewka','pomarańcza','dynia','kurczaczek','świnka']], lv:4 },
+    { id:'k-roz', q:'Co jest różowe?', yes:['świnka','kwiatek'],
+      no:[['banan','cytryna','żabka','ogórek','brokuł','marchewka','kropelka','wieloryb','koniczynka']], lv:4 },
+    // riddles (one obvious answer; "not" = pictures that would also fit)
+    { id:'z-slonce', q:'Co świeci na niebie w dzień?', yes:['słońce'], not:['żaróweczka','latarka','gwiazdka','księżyc','ognik','błyskawica'], lv:3 },
+    { id:'z-ksiezyc', q:'Co świeci na niebie w nocy?', yes:['księżyc','gwiazdka'], not:['słońce','żaróweczka','latarka','ognik','błyskawica','planeta'], lv:4 },
+    { id:'z-deszcz', q:'Co nas chroni przed deszczem?', yes:['parasolka'], not:['kapelusz','czapeczka'], lv:3 },
+    { id:'z-balwan', q:'Kogo lepimy ze śniegu?', yes:['bałwanek'], not:['śnieżynka'], lv:3 },
+    { id:'z-budzik', q:'Co nas budzi rano?', yes:['budzik'], not:['telefon','kurka','słońce','dzwoneczek'], lv:4 },
+    { id:'z-ciemno', q:'Co świeci, gdy jest ciemno?', yes:['latarka','żaróweczka'], not:['słońce','księżyc','gwiazdka','ognik','błyskawica','telefon'], lv:4 },
+    { id:'z-rysuj', q:'Czym można rysować?', yes:['ołówek','kredka','farbki'], not:[], lv:3 },
+    { id:'z-tnij', q:'Czym tniemy papier?', yes:['nożyczki'], not:[], lv:4 },
+    { id:'z-dzwon', q:'Przez co dzwonimy do babci?', yes:['telefon'], not:['dzwoneczek'], lv:3 },
+    { id:'z-czytaj', q:'Co czytamy przed snem?', yes:['książka'], not:[], lv:3 },
+    { id:'z-pozar', q:'Kto przyjeżdża gasić pożar?', yes:['straż'], not:['karetka','policja','helikopter'], lv:3 },
+    { id:'z-chory', q:'Co jedzie szybko do chorego?', yes:['karetka'], not:['straż','policja','helikopter'], lv:4 },
+    { id:'z-pilka', q:'Co kopiemy na boisku?', yes:['piłka'], not:['koszykówka','tenis'], lv:2 },
+    { id:'z-klucz', q:'Czym otwieramy drzwi?', yes:['kluczyk'], not:[], lv:4 },
+    { id:'z-noga', q:'Co zakładamy na nogę?', yes:['bucik'], not:[], lv:3 },
+    { id:'z-glowa', q:'Co zakładamy na głowę?', yes:['czapeczka','kapelusz','korona'], not:['okulary'], lv:3 },
+    { id:'z-oczy', q:'Co zakładamy na oczy?', yes:['okulary'], not:[], lv:4 },
+    { id:'z-swieta', q:'Co ubieramy na święta?', yes:['choinka'], not:['drzewko','palma','prezent','dzwoneczek','gwiazdka','bałwanek','śnieżynka'], lv:4 },
+    { id:'z-urodziny', q:'Co jemy na urodzinach ze świeczkami?', yes:['tort'], not:['babeczka','pączek','ciastko','lody','prezent','balonik'], lv:3 },
+    { id:'z-krolik', q:'Co lubi chrupać króliczek?', yes:['marchewka'], no:['ride','thing','plant'], lv:3 },
+    { id:'z-miod', q:'Kto robi słodki miód?', yes:['pszczółka'], not:['niedźwiadek'], lv:4 },
+    { id:'z-traba', q:'Kto ma długą trąbę?', yes:['słonik'], not:['trąbka'], lv:2 },
+    { id:'z-szyja', q:'Kto ma najdłuższą szyję?', yes:['żyrafka'], not:['łabędź','lama','wielbłąd','dinozaur'], lv:3 },
+    { id:'z-paski', q:'Kto ma czarno-białe paski?', yes:['zebra'], not:['tygrysek','pszczółka','panda','pingwin'], lv:4 },
+    { id:'z-domek', q:'Kto nosi domek na plecach?', yes:['ślimak','żółwik'], not:['krab','muszelka','plecaczek','walizka'], lv:4 },
+    { id:'z-kolce', q:'Kto ma kolce na plecach?', yes:['jeżyk'], not:['kaktus','dinozaur','smok','różyczka'], lv:4 },
+    { id:'z-torba', q:'Kto nosi dzidziusia w torbie?', yes:['kangurek'], not:['koala'], lv:6 },
+    { id:'z-tory', q:'Co jeździ po torach?', yes:['pociąg'], not:[], lv:3 },
+    { id:'z-pedaly', q:'Na czym jeździmy, kręcąc pedałami?', yes:['rowerek'], not:['hulajnoga'], lv:4 },
+    { id:'z-pole', q:'Czym rolnik jedzie na pole?', yes:['traktorek'], not:['ciężarówka','konik'], lv:4 },
+    { id:'z-kosmos', q:'Co leci w kosmos?', yes:['rakieta'], not:['samolot','helikopter','planeta','ziemia'], lv:3 },
+    { id:'z-zimne', q:'Co jest zimne i słodkie?', yes:['lody'], not:['śnieżynka','bałwanek','czekolada','lizak','cukierek','tort','babeczka','pączek','ciastko'], lv:4 },
+    { id:'z-tecza', q:'Co jest kolorowe na niebie po deszczu?', yes:['tęcza'], not:['balonik','latawiec','motylek','papużka'], lv:4 },
+    { id:'z-pustynia', q:'Co rośnie na pustyni i kłuje?', yes:['kaktus'], not:['jeżyk','różyczka','palma'], lv:6 },
+    { id:'z-zima', q:'Co spada z nieba zimą?', yes:['śnieżynka'], not:['kropelka','gwiazdka'], lv:4 },
+    { id:'z-gorace', q:'Co jest bardzo gorące?', yes:['ognik'], not:['słońce','wulkan','papryczka','błyskawica'], lv:4 },
+    { id:'z-banany', q:'Kto najbardziej lubi banany?', yes:['małpka'], no:['ride','thing','plant'], lv:3 },
+    { id:'z-ser', q:'Kto lubi chrupać ser?', yes:['myszka'], no:['ride','thing','plant'], lv:3 },
+    { id:'z-kosc', q:'Kto lubi gryźć kość?', yes:['piesek'], no:['ride','thing','plant','eat'], lv:3 },
+    { id:'z-mleko', q:'Kto daje nam mleko?', yes:['krówka','kózka'], no:['ride','thing','plant','eat'], lv:3 },
+    { id:'z-jajko', q:'Kto znosi jajka?', yes:['kurka'], no:['ride','thing','plant'], lv:4 }
+  ];
+  // build the wrong-answer pool for a question
+  function questionPool(Q){
+    var yes = {}, ban = {};
+    Q.yes.forEach(function(w){ yes[w] = 1; });
+    (Q.not || []).forEach(function(w){ ban[w] = 1; });
+    var src = [];
+    if (Q.no){
+      Q.no.forEach(function(g){ src = src.concat(typeof g === 'string' ? CAT[g].words : g); });
+    } else {
+      PICS.forEach(function(p){ src.push(p[0]); });
+    }
+    var seen = {}, out = [];
+    src.forEach(function(w){ if (!yes[w] && !ban[w] && !seen[w] && PIC_BY_W[w]){ seen[w] = 1; out.push(PIC_BY_W[w]); } });
+    return out;
+  }
+  function pickFrom(list, n){ return shuffle(list.slice()).slice(0, n); }
+  function pickOne(list){ return list[(Math.random() * list.length) | 0]; }
 
   // ══════════════════════════════════════════════════════════════
   //  SHARED UTILITIES (audio, speech, confetti, haptics)
@@ -2304,17 +2457,45 @@
   var lisHint = document.getElementById('lisHint');
   var lisArea = document.getElementById('lisArea');
   var lisWord = document.getElementById('lisWord');
-  var lis = { count:2, target:null, solved:false, solvedAt:0, lock:false };
+  var lis = { count:2, target:null, solved:false, solvedAt:0, lock:false, say:'', task:null, recent:[] };
+  // the plain "name the picture" task is phrased in several ways too
+  var LIS_NAME = [
+    function(w){ return w; },
+    function(w){ return 'Gdzie ' + jest(w) + ' ' + w + '?'; },
+    function(w){ return 'Który obrazek to ' + w + '?'; },
+    function(w){ return 'Znajdź: ' + w + '!'; },
+    function(w){ return 'Pokaż palcem: ' + w + '!'; }
+  ];
+  // each round is either "find the named picture" or one of the QUESTIONS
+  // (category / animal sound / colour / riddle) that suit the chosen level;
+  // recently asked questions are skipped so rounds keep changing
+  function lisPickTask(){
+    var c = lis.count;
+    var pName = c <= 2 ? 0.4 : (c <= 4 ? 0.3 : 0.2);
+    if (Math.random() >= pName){
+      var ok = QUESTIONS.filter(function(Q){ return Q.lv <= c && lis.recent.indexOf(Q.id) < 0; });
+      if (!ok.length){ lis.recent = []; ok = QUESTIONS.filter(function(Q){ return Q.lv <= c; }); }
+      var Q = pickOne(ok);
+      var yes = picsOf(Q.yes), pool = questionPool(Q);
+      if (yes.length && pool.length >= c - 1){
+        lis.recent.push(Q.id); if (lis.recent.length > 12) lis.recent.shift();
+        var target = pickOne(yes);
+        return { task:Q, target:target, pics:shuffle([target].concat(pickFrom(pool, c - 1))), say:Q.q };
+      }
+    }
+    var pics = randomPics(c), t = pickOne(pics);
+    return { task:null, target:t, pics:pics, say:pickOne(LIS_NAME)(t.w) };
+  }
   // show/hide the parent-read word depending on whether TTS works on this device
   function lisApplyFallback(){
     if (lis.solved) return;
     if (speechWorks === false){
-      lisWord.textContent = lis.target ? lis.target.w.toUpperCase() : '';
+      lisWord.textContent = lis.target ? (lis.task ? lis.say : lis.target.w).toUpperCase() : '';
       lisWord.classList.add('on');
-      lisHint.textContent = '🔊 Rodzicu, przeczytaj słowo dziecku';
+      lisHint.textContent = lis.task ? '🔊 Rodzicu, przeczytaj pytanie dziecku' : '🔊 Rodzicu, przeczytaj słowo dziecku';
     } else {
       lisWord.classList.remove('on');
-      lisHint.textContent = 'Posłuchaj i wskaż właściwy obrazek!';
+      lisHint.textContent = lis.task ? '👂 ' + lis.task.q : 'Posłuchaj i wskaż właściwy obrazek!';
     }
   }
 
@@ -2334,19 +2515,20 @@
   }
   function newListen(){
     lis.solved = false; lis.lock = false;
-    var pics = randomPics(lis.count);
-    lis.target = pics[(Math.random() * pics.length) | 0];
+    var T = lisPickTask(), pics = T.pics;
+    lis.target = T.target; lis.task = T.task; lis.say = T.say;
     lisBravo.classList.remove('show');
     lisChoices.classList.toggle('many', lis.count > 4);
     lisChoices.innerHTML = '';
     pics.forEach(function(p){
       var t = document.createElement('div');
       t.className = 'lisTile'; t.textContent = p.e; t.setAttribute('data-w', p.w);
+      if (p === lis.target) t.setAttribute('data-ok', '1');
       lisChoices.appendChild(t);
     });
     lisApplyFallback();
     clearTimeout(newListen._t);
-    newListen._t = setTimeout(function(){ if (current === 'listen') say(lis.target.w); }, 450);
+    newListen._t = setTimeout(function(){ if (current === 'listen') say(lis.say); }, 450);
     // if speech never starts on this device, auto-reveal the word for the parent
     if (speechWorks !== true){
       clearTimeout(newListen._chk);
@@ -2357,7 +2539,7 @@
   }
   function lisTap(tile){
     if (lis.solved || lis.lock) return;
-    if (tile.getAttribute('data-w') === lis.target.w){
+    if (tile.getAttribute('data-ok') === '1'){
       lis.solved = true; lis.solvedAt = Date.now();
       tile.classList.add('right');
       var tiles = lisChoices.children;
@@ -2372,12 +2554,12 @@
       tone(280, 0.2, 'sine', 0.14, 0, 170); buzz(50);
       lis.lock = true;
       setTimeout(function(){ lis.lock = false; }, 430);
-      setTimeout(function(){ if (current === 'listen' && !lis.solved) say(lis.target.w); }, 260);
+      setTimeout(function(){ if (current === 'listen' && !lis.solved) say(lis.say); }, 260);
     }
   }
   lisArea.addEventListener('pointerdown', function(e){
     ctx();
-    if (e.target.closest('#lisSpeakBtn')){ e.preventDefault(); if (lis.target) say(lis.target.w); return; }
+    if (e.target.closest('#lisSpeakBtn')){ e.preventDefault(); if (lis.target) say(lis.solved ? lis.target.w : lis.say); return; }
     if (lis.solved){ if (Date.now() - lis.solvedAt > 600) newListen(); return; }
     var tile = e.target.closest('.lisTile');
     if (tile) lisTap(tile);
@@ -2414,10 +2596,18 @@
   function markBzChips(){ bzChips.forEach(function(c){ c.classList.toggle('sel', parseInt(c.getAttribute('data-n'), 10) === bub.lv); }); }
   function bubNewTarget(){
     var prev = bub.target;
-    do { bub.target = randomPics(1)[0]; } while (prev && prev.e === bub.target.e);
+    // a single picture, or (sometimes) a whole group: "catch only animals"
+    do {
+      if (Math.random() < 0.4){
+        var g = pickOne(['animal', 'eat', 'ride']), set = {}, ps = picsOf(CAT[g].words);
+        ps.forEach(function(p){ set[p.e] = 1; });
+        bub.target = { w:CAT[g].label, e:CAT[g].em, set:set, pics:ps };
+      } else bub.target = randomPics(1)[0];
+    } while (prev && prev.e === bub.target.e);
     bub.caught = 0;
     bubHint.textContent = 'Łap tylko: ' + bub.target.e + ' ' + bub.target.w.toUpperCase() + '!';
   }
+  function bubIsTarget(e){ return bub.target.set ? !!bub.target.set[e] : e === bub.target.e; }
 
   function bubSpawn(){
     var L = BUB_LV[bub.lv];
@@ -2425,7 +2615,7 @@
     var el = document.createElement('div');
     el.className = 'bubble';
     // in "catch only" mode about a third of the bubbles carry the target
-    var pic = (bub.lv === 3 && bub.target && Math.random() < 0.34) ? bub.target : randomPics(1)[0];
+    var pic = (bub.lv === 3 && bub.target && Math.random() < 0.34) ? (bub.target.set ? pickOne(bub.target.pics) : bub.target) : randomPics(1)[0];
     el.textContent = pic.e;
     var amp = 8 + Math.random() * 22;
     var x = amp + Math.random() * Math.max(10, innerWidth - size - 2 * amp);
@@ -2470,7 +2660,7 @@
       if (b) el = b.el;
     }
     if (!b) return;
-    if (bub.lv === 3 && bub.target && b.e !== bub.target.e){
+    if (bub.lv === 3 && bub.target && !bubIsTarget(b.e)){
       // not the one we're catching: wobble, no pop, no score
       el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope');
       tone(240, 0.12, 'sine', 0.1, 0, 180); buzz(30); return;
@@ -2482,7 +2672,7 @@
     buzz(20);
     spawnSparks(c.x, c.y, 10); spawnConfetti(c.x, c.y, 14, 7);
     bubCount++; bubCountEl.textContent = bubCount;
-    if (bub.lv === 3 && ++bub.caught >= 8){ bubNewTarget(); sayLater(bub.target.w, 200); }
+    if (bub.lv === 3 && ++bub.caught >= 8){ bubNewTarget(); sayLater((bub.target.set ? 'Łap tylko ' : '') + bub.target.w, 200); }
     setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 260);
   });
   function openBubbleGame(){
@@ -2504,7 +2694,9 @@
   var shBravo = document.getElementById('shBravo');
   var shHint = document.getElementById('shHint');
   var shArea = document.getElementById('shArea');
-  var sh = { count:3, target:null, solved:false, solvedAt:0, lock:false };
+  var sh = { count:3, target:null, solved:false, solvedAt:0, lock:false, rev:false };
+  var SH_ASK = ['Który obrazek pasuje do cienia?', 'Czyj to cień?', 'Kto się schował w cieniu?', 'Do kogo należy ten cień?'];
+  var SH_ASK_REV = ['Który cień pasuje do obrazka?', 'Znajdź cień tego obrazka!', 'Gdzie jest cień tego obrazka?'];
 
   try { var shn = parseInt(localStorage.getItem('sk_shadow') || '0', 10); if (shn >= 2 && shn <= 6) sh.count = shn; } catch(e){}
 
@@ -2524,17 +2716,21 @@
     sh.solved = false; sh.lock = false;
     var pics = randomPics(sh.count);
     sh.target = pics[(Math.random() * pics.length) | 0];
+    // two kinds of round: shadow on top → find the picture, or (reversed)
+    // the coloured picture on top → find its shadow among the tiles
+    sh.rev = Math.random() < 0.4;
     shBravo.classList.remove('show');
-    shHint.textContent = 'Który obrazek pasuje do cienia?';
+    shHint.textContent = pickOne(sh.rev ? SH_ASK_REV : SH_ASK);
     shTarget.textContent = sh.target.e;
-    // back to a black silhouette (a solved round cleared the inline filter)
-    shTarget.style.filter = '';
+    // black silhouette unless reversed (a solved round cleared the inline filter)
+    shTarget.style.filter = sh.rev ? 'none' : '';
     // replay the silhouette pop-in
     shTarget.style.animation = 'none'; void shTarget.offsetWidth; shTarget.style.animation = '';
     shChoices.innerHTML = '';
     pics.forEach(function(p){
       var t = document.createElement('div');
-      t.className = 'shTile'; t.textContent = p.e; t.setAttribute('data-w', p.w);
+      t.className = 'shTile' + (sh.rev ? ' sil' : ''); t.setAttribute('data-w', p.w);
+      var em = document.createElement('span'); em.className = 'shE'; em.textContent = p.e; t.appendChild(em);
       shChoices.appendChild(t);
     });
     sndNext();
@@ -2544,6 +2740,7 @@
     if (tile.getAttribute('data-w') === sh.target.w){
       sh.solved = true; sh.solvedAt = Date.now();
       tile.classList.add('right');
+      tile.classList.remove('sil');
       shTarget.style.filter = 'none'; // reveal the true colours of the shadow
       var tiles = shChoices.children;
       for (var i = 0; i < tiles.length; i++) if (tiles[i] !== tile) tiles[i].classList.add('dim');
@@ -2972,8 +3169,12 @@
         if (plus){ a = 1 + ((Math.random() * 15) | 0); b2 = 1 + ((Math.random() * (20 - a)) | 0); cnt.n = a + b2; }
         else { a = 5 + ((Math.random() * 16) | 0); b2 = 1 + ((Math.random() * a) | 0); cnt.n = a - b2; }
       } while (cnt.n === prevN);
-      cnt.eq = a + (plus ? ' + ' : ' − ') + b2 + ' = ?';
-      cnt.say = NUM_WORDS[a] + (plus ? ' plus ' : ' minus ') + NUM_WORDS[b2] + ' to ' + NUM_WORDS[cnt.n];
+      // sometimes the missing number is in the middle: 3 + ? = 7
+      if (Math.random() < 0.3){
+        cnt.res = cnt.n; cnt.n = b2;
+        cnt.eq = a + (plus ? ' + ' : ' − ') + '? = ' + cnt.res;
+      } else { cnt.eq = a + (plus ? ' + ' : ' − ') + b2 + ' = ?'; cnt.res = cnt.n; }
+      cnt.say = NUM_WORDS[a] + (plus ? ' plus ' : ' minus ') + NUM_WORDS[b2] + ' to ' + NUM_WORDS[cnt.res];
       var eq = document.createElement('span'); eq.className = 'eq'; eq.textContent = cnt.eq;
       countItems.appendChild(eq); countItems.classList.remove('small');
       choices = [cnt.n];
@@ -2982,20 +3183,37 @@
         if (d >= 0 && d <= 20 && choices.indexOf(d) < 0) choices.push(d);
       }
       shuffle(choices);
-      countHint.textContent = 'Policz w głowie i wskaż wynik!';
+      countHint.textContent = cnt.eq.indexOf('? =') > 0 ? 'Jakiej liczby brakuje?' : pickOne(['Policz w głowie i wskaż wynik!', 'Ile to będzie?', 'Policz i wskaż wynik!']);
     } else {
       var prevPic = cnt.pic;
       do { cnt.n = 1 + ((Math.random() * cnt.max) | 0); } while (cnt.n === prevN && cnt.max > 1);
       do { cnt.pic = randomPics(1)[0]; } while (prevPic && cnt.pic.e === prevPic.e);
       cnt.say = NUM_WORDS[cnt.n];
-      countItems.classList.toggle('small', cnt.n > 5);
-      for (var i = 0; i < cnt.n; i++){
+      // "count only these": a few other pictures are mixed in (from 5 up)
+      var extra = 0, other = null;
+      if (cnt.max >= 5 && Math.random() < 0.4){
+        extra = Math.min(1 + ((Math.random() * 3) | 0), 10 - cnt.n);
+        do { other = randomPics(1)[0]; } while (other.e === cnt.pic.e);
+      }
+      var items = [];
+      for (var k = 0; k < cnt.n; k++) items.push(null);
+      for (k = 0; k < extra; k++) items.push(other);
+      if (extra) shuffle(items);
+      countItems.classList.toggle('small', items.length > 5);
+      for (var i = 0; i < items.length; i++){
         // rows of five, like fingers on a hand — easier to count big numbers
-        if (i === 5){ var br = document.createElement('i'); br.className = 'brk'; countItems.appendChild(br); }
-        var sp = document.createElement('span'); sp.textContent = cnt.pic.e; sp.style.animationDelay = (i * 0.05) + 's'; countItems.appendChild(sp);
+        if (i && i % 5 === 0){ var br = document.createElement('i'); br.className = 'brk'; countItems.appendChild(br); }
+        var sp = document.createElement('span'); sp.textContent = items[i] ? items[i].e : cnt.pic.e;
+        if (items[i]) sp.className = 'other';
+        sp.style.animationDelay = (i * 0.05) + 's'; countItems.appendChild(sp);
       }
       for (d = 1; d <= cnt.max; d++) choices.push(d);
-      countHint.textContent = 'Ile jest obrazków? Wskaż cyfrę!';
+      if (extra){
+        countHint.textContent = 'Policz tylko: ' + cnt.pic.e + ' — ile ich jest?';
+        sayLater('Policz tylko te obrazki!', 350);
+      } else {
+        countHint.textContent = pickOne(['Ile jest obrazków? Wskaż cyfrę!', 'Policz obrazki palcem!', 'Ile tu widzisz obrazków?', 'Policz i wskaż cyfrę!']);
+      }
     }
     countChoices.classList.toggle('ten', choices.length > 5);
     choices.forEach(function(v){ var bt = document.createElement('button'); bt.className = 'cntBtn'; bt.textContent = String(v); bt.setAttribute('data-d', v); countChoices.appendChild(bt); });
@@ -3010,6 +3228,8 @@
       var c = centerOf(countItems); celebrate(c.x, c.y);
       countBravo.classList.remove('show'); void countBravo.offsetWidth; countBravo.classList.add('show');
       if (cnt.max === 20) countItems.firstChild.textContent = cnt.eq.replace('?', cnt.n);
+      var others = countItems.querySelectorAll('span.other');
+      for (var o = 0; o < others.length; o++) others[o].classList.add('dim');
       countHint.textContent = 'BRAWO! To ' + cnt.n + '! Stuknij, by grać dalej.';
       sayLater(cnt.say, 300);
     } else {
@@ -3032,7 +3252,7 @@
   var oddBravo = document.getElementById('oddBravo');
   var oddHint = document.getElementById('oddHint');
   var oddArea = document.getElementById('oddArea');
-  var odd = { cols:2, rows:2, oddPic:null, solved:false, solvedAt:0, lock:false };
+  var odd = { cols:2, rows:2, oddPic:null, solved:false, solvedAt:0, lock:false, why:'' };
   try { var oz = JSON.parse(localStorage.getItem('sk_odd') || 'null'); if (oz && oz.c && oz.r){ odd.cols = oz.c; odd.rows = oz.r; } } catch(e){}
   var ozChips = Array.prototype.slice.call(document.querySelectorAll('.ozchip'));
   ozChips.forEach(function(chip){
@@ -3075,15 +3295,32 @@
       if (Math.random() < 0.5) pr = [pr[1], pr[0]];
       common = { w: pr[0][0], e: pr[0][1] }; oddP = { w: pr[1][0], e: pr[1][1] };
     }
+    // category round: all different pictures from one group (e.g. animals)
+    // and one from another group — "what doesn't belong?"
+    var group = null, commons = null;
+    if (Math.random() < (n <= 4 ? 0.3 : (n >= 16 ? 0.25 : 0.45))){
+      var gs = ODD_GROUPS.filter(function(g){ return CAT[g].words.length >= n - 1; });
+      var gA = pickOne(gs), gB;
+      do { gB = pickOne(ODD_GROUPS); } while (gB === gA);
+      group = CAT[gA];
+      commons = pickFrom(picsOf(group.words), n - 1);
+      oddP = pickOne(picsOf(CAT[gB].words));
+    }
     odd.oddPic = oddP;
+    odd.why = group ? group.not : '';
     var oddSlot = (Math.random() * n) | 0;
     oddBravo.classList.remove('show');
-    oddHint.textContent = n >= 16 ? 'Uważnie! Jeden obrazek jest trochę inny.' : 'Znajdź obrazek, który jest inny!';
+    if (group){
+      oddHint.textContent = pickOne(['Co tu nie pasuje do reszty?', 'Który obrazek nie pasuje?', 'Co tu się zgubiło?']);
+      sayLater('Co tu nie pasuje?', 350);
+    } else {
+      oddHint.textContent = n >= 16 ? 'Uważnie! Jeden obrazek jest trochę inny.' : pickOne(['Znajdź obrazek, który jest inny!', 'Który obrazek jest inny?', 'Znajdź inny obrazek!']);
+    }
     oddBoard.innerHTML = '';
-    for (var i = 0; i < n; i++){
+    for (var i = 0, ci = 0; i < n; i++){
       var c = document.createElement('div'); c.className = 'oddCell';
       var isOdd = (i === oddSlot);
-      c.textContent = isOdd ? oddP.e : common.e;
+      c.textContent = isOdd ? oddP.e : (commons ? commons[ci++].e : common.e);
       c.setAttribute('data-odd', isOdd ? '1' : '0');
       oddBoard.appendChild(c);
     }
@@ -3099,8 +3336,8 @@
       sndOpen(); buzz([60, 40, 120]);
       var c = centerOf(cell); celebrate(c.x, c.y);
       oddBravo.classList.remove('show'); void oddBravo.offsetWidth; oddBravo.classList.add('show');
-      oddHint.textContent = 'BRAWO! To ' + odd.oddPic.w.toUpperCase() + '! Stuknij, by grać dalej.';
-      sayLater(odd.oddPic.w, 300);
+      oddHint.textContent = 'BRAWO! ' + odd.oddPic.w.toUpperCase() + (odd.why ? ' — ' + odd.why + '!' : '!') + ' Stuknij, by grać dalej.';
+      sayLater(odd.why ? odd.oddPic.w + ' — ' + odd.why : odd.oddPic.w, 300);
     } else {
       cell.classList.remove('wrong'); void cell.offsetWidth; cell.classList.add('wrong');
       tone(280, 0.2, 'sine', 0.14, 0, 170); buzz(50);
