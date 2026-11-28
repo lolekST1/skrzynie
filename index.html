@@ -3274,7 +3274,7 @@
         ? [ { x1:ax, y1:h*0.4 + t/2, x2:ax, y2:h + t }, { x1:bx, y1:-t, x2:bx, y2:h*0.6 - t/2 } ]
         : [ { x1:ax, y1:-t, x2:ax, y2:h*0.6 - t/2 },    { x1:bx, y1:h*0.4 + t/2, x2:bx, y2:h + t } ];
       maze.start = { x:w*0.1, y:h*0.5 }; maze.goal = { x:w*0.9, y:h*0.5 };
-      maze.goalR = Math.max(28, w*0.09); maze.cs = Math.min(w, h) * 0.3;
+      maze.goalR = Math.max(52, w*0.17, h*0.1); maze.cs = Math.min(w, h) * 0.3;
       return;
     }
     var G = maze.grid, pad = 6;
@@ -3295,7 +3295,17 @@
     maze.walls = W;
     maze.start = { x:ox + cs/2, y:oy + (G.sy + 0.5)*cs };
     maze.goal = { x:ox + (G.cols - 0.5)*cs, y:oy + (G.gy + 0.5)*cs };
-    maze.goalR = cs * 0.4;
+    maze.goalR = cs * 0.55; // plus the whole goal cell, see mazeAtGoal()
+  }
+  // generous finish: anywhere in the cheese's cell (grid levels) or within a big
+  // radius of it — reaching the cheese must always end the round
+  function mazeAtGoal(x, y){
+    var dx = x - maze.goal.x, dy = y - maze.goal.y;
+    if (dx*dx + dy*dy < maze.goalR * maze.goalR) return true;
+    var G = maze.grid;
+    if (!G) return false;
+    var cx = Math.floor((x - maze.ox) / maze.cs), cy = Math.floor((y - maze.oy) / maze.cs);
+    return cx === G.cols - 1 && cy === G.gy;
   }
   function mazeMoveMouse(x, y){
     maze.mouse = { x:x, y:y };
@@ -3314,6 +3324,10 @@
   function mazeTrailW(){ return maze.lv <= 1 ? Math.max(10, maze.w * 0.03) : Math.max(4, maze.cs * 0.22); }
   function mazeRedraw(){
     mzx.clearRect(0, 0, maze.w, maze.h);
+    // soft yellow finish zone, so the child sees where the round ends
+    mzx.fillStyle = 'rgba(255, 213, 79, 0.45)';
+    if (maze.grid){ mzx.fillRect(maze.ox + (maze.grid.cols - 1) * maze.cs, maze.oy + maze.grid.gy * maze.cs, maze.cs, maze.cs); }
+    else { mzx.beginPath(); mzx.arc(maze.goal.x, maze.goal.y, maze.goalR, 0, 7); mzx.fill(); }
     // trail first, hedges on top
     if (maze.trail.length > 1){
       mzx.strokeStyle = '#ff7043'; mzx.lineWidth = mazeTrailW();
@@ -3384,7 +3398,7 @@
     // the trip has to continue from the mouse — touching down next to the cheese
     // must not count. Elsewhere: wiggle the mouse as a hint.
     var m = maze.mouse || maze.start;
-    var dx0 = p.x - m.x, dy0 = p.y - m.y, reach = Math.max(34, maze.goalR * 1.6);
+    var dx0 = p.x - m.x, dy0 = p.y - m.y, reach = maze.grid ? Math.max(34, maze.cs * 0.64) : Math.max(45, maze.w * 0.14);
     if (dx0*dx0 + dy0*dy0 > reach*reach || mazeBlocked(m.x, m.y, p.x, p.y)){
       mazeStart.classList.remove('nudge'); void mazeStart.offsetWidth; mazeStart.classList.add('nudge');
       tone(500, 0.08, 'sine', 0.08); return;
@@ -3394,6 +3408,7 @@
     if (!maze.trail.length) maze.trail.push({ x:m.x, y:m.y });
     mazeStroke(p.x, p.y);
     mazeMoveMouse(p.x, p.y);
+    if (mazeAtGoal(p.x, p.y)) mazeWin();
   });
   mazeCanvas.addEventListener('pointermove', function(e){
     if (!maze.drawing || maze.done) return;
@@ -3406,16 +3421,19 @@
       maze.drawing = false; buzz(40); tone(200, 0.14, 'sine', 0.1, 0, 140);
       if (stop.x !== maze.lx || stop.y !== maze.ly) mazeStroke(stop.x, stop.y);
       mazeMoveMouse(maze.lx, maze.ly);
+      if (mazeAtGoal(maze.lx, maze.ly)){ mazeWin(); return; }
       mazeStart.classList.remove('nudge'); void mazeStart.offsetWidth; mazeStart.classList.add('nudge');
       return;
     }
     mazeStroke(p.x, p.y);
     mazeMoveMouse(p.x, p.y);
-    var dx = p.x - maze.goal.x, dy = p.y - maze.goal.y;
-    if (dx*dx + dy*dy < maze.goalR * maze.goalR) mazeWin();
+    if (mazeAtGoal(p.x, p.y)) mazeWin();
   });
   // lifting the finger mid-way: the mouse waits there and the trip continues from it
-  var mazeEnd = function(){ maze.drawing = false; };
+  var mazeEnd = function(){
+    if (maze.drawing && !maze.done && maze.mouse && mazeAtGoal(maze.mouse.x, maze.mouse.y)) mazeWin();
+    maze.drawing = false;
+  };
   mazeCanvas.addEventListener('pointerup', mazeEnd);
   mazeCanvas.addEventListener('pointercancel', mazeEnd);
   function newMaze(){

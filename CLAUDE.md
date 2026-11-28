@@ -91,7 +91,10 @@ Mini-games:
   segments (`maze.walls` `{x1,y1,x2,y2}`, thickness `maze.t`); `mazeBlocked()` samples the whole
   finger move so fast swipes can't tunnel. A stroke must begin near 🐭; touching a hedge stops 🐭
   there (buzz, no reset); 🐭 follows the finger and the trail is redrawn on top. Markers
-  (`.mazeMark`) scale with the cell size.
+  (`.mazeMark`) scale with the cell size. The finish is generous and drawn as a soft yellow
+  zone: `mazeAtGoal()` = anywhere in the cheese's whole cell (grid levels) or within `goalR`
+  (level 1: max(52 px, 17% of width)); it's checked on pointerdown, every move, a move stopped
+  by a wall, and pointerup. Don't let the zone cross a wall into a neighbouring cell.
 - **ŚWIATŁA** (`#simonGame`) — Simon. Four colour pads flash a growing sequence with tones
   (`SIMON_COLORS`/`SIMON_TONES`); child repeats it. Correct round → celebrate + sequence grows;
   a mistake is toddler-forgiving (gentle buzz, replays the same sequence — no game over). Best
