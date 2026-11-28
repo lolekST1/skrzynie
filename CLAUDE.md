@@ -9,6 +9,28 @@ opening screen (`#hub`) is a menu of fifteen cards leading to fifteen mini-games
 each game returns to the hub. All games share one juice toolkit (Web Audio sounds, canvas
 confetti/sparks, screen flash, `navigator.vibrate`, and `pl-PL` speech via the Web Speech API).
 
+**Age presets & difficulty levels.** The hub has a "Ile lat ma gracz?" row (`.agechip`
+3 / 6 / 9 years, `sk_age`). `applyAge()` silently presses one difficulty chip in every game
+(`AGE_PRESETS[age].chips`, dispatched while the global `quiet` flag mutes `tone()`/`buzz()`)
+and sets the paint brush. Each game keeps its own chip row (`.sizes`) for fine-tuning. Presets:
+
+| game | 3 y. | 6 y. | 9 y. |
+|---|---|---|---|
+| PUZZLE (`.szchip`) | 2×2 | 3×3 | 4×4 (also 3×2, 5×5) |
+| PARY (`.mzchip`) | 3×2 | 4×3 | 5×4 (also 2×2, 4×4) |
+| CO SŁYSZYSZ? / CIENIE | 2 | 4 | 6 |
+| POLICZ! (`.czchip`) | do 3 | do 10 | ➕➖ within 20 (`data-n="20"`) |
+| CO NIE PASUJE? (`.ozchip`) | 2×2 | 3×3 | 5×5 — 4×4+ uses look-alike pairs (`ODD_ALIKE`) |
+| KOLORY (`.szcchip`) | 2 | 4 | 🧠 Napisy (`data-n="0"`, Stroop: pick the INK colour) |
+| BĄBELKI (`.bzchip`, `sk_bubble`) | 🐢 slow/big | 🐇 | 🚀 fast + "catch only X" |
+| PIANINO (`.pnchip`, `sk_piano`) | free play | ⭐ melody, next key glows | 🌟 tune is played first, glow after 2.2 s idle |
+| MALOWANIE (`.brush`, `sk_brush`) | thick | medium | thin |
+| STUKANKA (`.wzchip`, `sk_whack`) | 🐢 | 🐇 | 🚀 + 💣 (tapping one costs a point) |
+| LABIRYNT (`.mlchip`, `sk_maze`) | 1 (slalom) | 3 | 5 |
+| ŚWIATŁA (`.smchip`, `sk_simon_lv`) | 🐢 4 pads | 🐇 4 pads | 🚀 6 pads, fast |
+
+SKRZYNIE (speech therapy, parent-driven) and ZDRAPKA (sensory) have no levels.
+
 Mini-games:
 - **SKRZYNIE** (`#chestGame`) — the original speech-therapy game. The player picks Polish
   phonemes (SZ, Ż, CZ, S, Z, C, R, L, K, G, P, B, T, D, F, W) and where the phoneme should sit
@@ -62,10 +84,14 @@ Mini-games:
   (heart/circle/square/object from `SORT_COLORS[i].ems`); tap the basket of the matching colour
   among **2 / 3 / 4** (`sk_sort`). Correct → celebrate + speaks the colour name + advance; wrong
   shakes. Emoji are picked to be strongly single-coloured so the colour reads clearly.
-- **LABIRYNT** (`#mazeGame`) — trace-to-goal. Drag a finger from 🐭 through a forgiving two-bar
-  slalom corridor (drawn on `#mazeCanvas`) to 🧀; reaching the goal radius celebrates + new layout
-  (gaps flip). Touching a wall softly resets the current stroke (buzz, no penalty). Canvas uses
-  `devicePixelRatio`; markers are DOM (`.mazeMark`) positioned over the canvas.
+- **LABIRYNT** (`#mazeGame`) — trace-to-goal. Level 1 is the two-hedge slalom; levels 2–5 are
+  freshly generated perfect mazes (`mazeCarve()`, iterative DFS backtracker) of
+  `MAZE_LV[lv]` = [short, long] cells (2×3, 3×5, 5×7, 7×10; the long side follows the screen).
+  Start = random left-column cell, goal = the right-column cell farthest by BFS. Walls are line
+  segments (`maze.walls` `{x1,y1,x2,y2}`, thickness `maze.t`); `mazeBlocked()` samples the whole
+  finger move so fast swipes can't tunnel. A stroke must begin near 🐭; touching a hedge stops 🐭
+  there (buzz, no reset); 🐭 follows the finger and the trail is redrawn on top. Markers
+  (`.mazeMark`) scale with the cell size.
 - **ŚWIATŁA** (`#simonGame`) — Simon. Four colour pads flash a growing sequence with tones
   (`SIMON_COLORS`/`SIMON_TONES`); child repeats it. Correct round → celebrate + sequence grows;
   a mistake is toddler-forgiving (gentle buzz, replays the same sequence — no game over). Best
@@ -137,7 +163,8 @@ After every edit:
      shows `#shBravo`, wrong gets `.wrong` (no solve).
    - **Pianino**: `#pianoKeys .pKey` has 8 keys; a `pointerdown` on one adds `.down` and plays a
      tone. No win state.
-   - **Malowanie**: `#paintTools .swatch` has 11 buttons (9 colors + 🌈 + 🧽); dragging
+   - **Malowanie**: `#paintTools .swatch` has 11 buttons (9 colors + 🌈 + 🧽) plus 3 `.brush`
+     thickness buttons; dragging
      `pointermove` across `#paintCanvas` paints (non-transparent pixels appear); the 🧽 tool
      clears the canvas back to empty.
    - **Stukanka**: `#whackGrid .wmHole` has 6 holes; after ~1.5 s some carry `.up`; a
@@ -153,8 +180,14 @@ After every edit:
      the cheese); a finely-interpolated `pointermove` drag from 🐭 down
      through the bottom gap, across, up through the top gap, to 🧀 shows `#mazeBravo` (a test can
      try both gap orientations since `maze.flip` is random).
-   - **Światła**: `#simonPads .simPad` has 4 pads; watch the `.lit` flash order (record via
+   - **Światła**: `#simonPads .simPad` has 4 pads (6 at level 🚀); watch the `.lit` flash order (record via
      MutationObserver until `#simonPads.wait`), replay that order → `#simonBravo`.
+   - **Levels / age**: clicking `.agechip[data-age="9"]` sets `sk_maze=5`, `sk_liczby=20`,
+     `sk_sort=0`, … ; open the page with `#test` to get `window.__gierki.maze()` (read-only maze
+     state) and solve every maze level along a BFS path through cell centres, and check a
+     straight start→goal drag does NOT win. POLICZ! ➕➖: parse `#countItems .eq`, 4 `.cntBtn`s.
+     KOLORY 🧠: the right basket's colour equals `#sortItem`'s ink colour. PIANINO ⭐: press the
+     `.pKey.next` key repeatedly until `#pianoHint` says BRAWO.
 
 ## Architecture notes (all inside index.html)
 
@@ -234,7 +267,9 @@ After every edit:
   `sk_puzzle` (puzzle grid size), `sk_memory` (memory grid size), `sk_listen` (choice count),
   `sk_shadow` (Cienie choice count), `sk_paint` (Malowanie brush color index),
   `sk_liczby` (POLICZ! max), `sk_odd` (CO NIE PASUJE? grid size), `sk_sort` (KOLORY basket count),
-  `sk_simon` (ŚWIATŁA best sequence length), `sk_layout` (hub `list`/`grid` view),
+  `sk_simon` (ŚWIATŁA best at the 🐇 level; per-level bests in `sk_simon_best` JSON, level in
+  `sk_simon_lv`), `sk_age`, `sk_maze`, `sk_bubble`, `sk_piano`, `sk_brush`, `sk_whack`,
+  `sk_layout` (hub `list`/`grid` view),
   `sk_tts` (`1`/`0` — whether speech synthesis works).
 - **Hub layout**: a top-right toggle (`#layoutToggle`) switches `#cards` between the roomy list
   and a compact 2-column `.grid` (`applyLayout()`); the choice persists (`sk_layout`).
@@ -272,7 +307,7 @@ After every edit:
   are blocked globally.
 - **Forgiving input**: BĄBELKI accepts a tap up to ~28 px outside a bubble; PARY takes a new tap
   ~450 ms into a wrong pair (closes it at once) instead of ignoring it; LABIRYNT lets the child
-  lift the finger and continue from where 🐭 stopped (a wall sends 🐭 home); ZDRAPKA advances on
+  lift the finger and continue from where 🐭 stopped (a wall just stops 🐭); ZDRAPKA advances on
   a tap anywhere in `#scArea`; PUZZLE sparkles when a piece lands home.
 
 ## History

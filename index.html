@@ -245,14 +245,42 @@
   #pzBoard.solved .pzCell:first-child { border-top-left-radius:16px; }
   @keyframes solvepop { 40% { transform: scale(1.08); } }
   /* difficulty chip rows (every game uses .sizes, so no chip class goes unstyled) */
-  .sizes { display:flex; gap:12px; justify-content:center; margin-bottom: max(3vh, env(safe-area-inset-bottom, 0px) + 1.5vh); }
+  .sizes { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:0 8px; position:relative; z-index:3;
+    margin-bottom: max(3vh, env(safe-area-inset-bottom, 0px) + 1.5vh); }
   .sizes > button {
-    border:none; border-radius:18px; padding:12px 20px;
+    border:none; border-radius:16px; padding:10px 14px; white-space:nowrap;
     background: rgba(255,255,255,0.22); color:#fff;
-    font-family:inherit; font-size: clamp(18px, 5vw, 26px); font-weight:800;
+    font-family:inherit; font-size: clamp(16px, 4.6vw, 24px); font-weight:800;
     text-shadow: 0 2px 0 rgba(0,0,0,0.15); cursor:pointer;
     box-shadow: inset 0 -4px 0 rgba(0,0,0,0.12); transition: transform 0.12s;
   }
+  /* hub: who is playing (presets every game's difficulty) */
+  #ageRow { display:flex; flex-direction:column; align-items:center; gap:8px; margin: -2vh 0 3vh; }
+  #ageLabel { color:#fff; font-weight:800; font-size: clamp(15px, 4vw, 19px); text-shadow:0 2px 0 rgba(0,0,0,0.12); }
+  #ageChips { margin:0; }
+  #ageNote { color:rgba(255,255,255,0.92); font-weight:700; font-size: clamp(13px, 3.4vw, 16px); min-height:1.2em; text-align:center; padding:0 16px; }
+  /* puzzle pieces sit on a board-wide gradient so blank corners stay distinguishable */
+  .pzInner, #pzTarget { background-image: var(--pzbg, none); }
+  /* many-choice layouts */
+  #lisChoices.many .lisTile { width: clamp(88px, 28vw, 150px); height: clamp(88px, 28vw, 150px); font-size: clamp(50px, 17vw, 92px); }
+  #countItems .brk { flex-basis:100%; height:0; }
+  #countItems.small span { font-size: clamp(30px, 9vw, 56px); }
+  #countItems .eq { font-size: clamp(46px, 14vw, 84px); font-weight:800; color:#fff; letter-spacing:2px; text-shadow:0 4px 0 rgba(0,0,0,0.18); animation:none; }
+  #countChoices.ten .cntBtn { width: clamp(52px, 15vw, 76px); height: clamp(52px, 15vw, 76px); font-size: clamp(26px, 8vw, 40px); }
+  #sortItem.word { font-size: clamp(40px, 12vw, 72px); font-weight:900; letter-spacing:2px; filter:none;
+    text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 2px #fff, 0 4px 0 rgba(255,255,255,0.7); }
+  .bubble.nope { animation: wrongshake 0.4s; }
+  #bubTarget { display:none; }
+  #bubbleGame.target #bubHint { background:rgba(0,0,0,0.22); border-radius:999px; padding:4px 18px; animation:none; }
+  .pKey.next { animation: keyglow 0.9s ease-in-out infinite; }
+  @keyframes keyglow { 0%,100% { filter:brightness(1); box-shadow: inset 0 -10px 0 rgba(0,0,0,0.18), 0 0 0 0 #fff; } 50% { filter:brightness(1.35); box-shadow: inset 0 -10px 0 rgba(0,0,0,0.18), 0 0 0 6px #fff; } }
+  .wmHole.bomb .wmMole { filter: drop-shadow(0 0 6px #ff5252); }
+  #simonPads.six { grid-template-columns: repeat(3, 1fr); aspect-ratio: 3/2; width:min(92vw, 480px); }
+  .brush { display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.25);
+    width: clamp(40px, 11vw, 54px); height: clamp(40px, 11vw, 54px); border-radius:50%;
+    border:4px solid rgba(255,255,255,0.45); cursor:pointer; box-shadow: 0 5px 0 rgba(0,0,0,0.18); transition: transform 0.12s; }
+  .brush.sel { border-color:#fff; transform: scale(1.16); background:rgba(255,255,255,0.4); }
+  .brush i { display:block; border-radius:50%; background:#fff; }
   .sizes > button.sel {
     background:#fff; color:#3f51b5; text-shadow:none;
     box-shadow: 0 6px 0 rgba(0,0,0,0.18);
@@ -658,7 +686,13 @@
   @media (orientation: landscape) and (max-height: 560px){
     .gtitle, #hub .gtitle, #shadowGame .gtitle { margin-top: max(10px, env(safe-area-inset-top, 0px) + 6px); font-size: clamp(20px, 7vh, 32px); }
     .hint, #shadowGame .hint { font-size: clamp(14px, 4.6vh, 20px); margin-bottom: max(6px, env(safe-area-inset-bottom, 0px) + 4px); }
-    .sizes { position:absolute; top: max(12px, env(safe-area-inset-top, 0px) + 6px); right:14px; margin:0; gap:8px; z-index:8; }
+    .sizes { position:absolute; top: max(12px, env(safe-area-inset-top, 0px) + 6px); right:14px; margin:0; gap:6px; z-index:8; padding:0; justify-content:flex-end; max-width:56vw; }
+    .sizes.under { top: max(62px, env(safe-area-inset-top, 0px) + 56px); }
+    #ageChips { position:static; max-width:none; justify-content:center; }
+    #ageRow { margin: 0 0 2vh; }
+    .screen:not(#hub) > .gtitle { align-self:flex-start; margin-left:84px; }
+    #chestGame > .gtitle { margin-left:190px; }
+    #simonPads.six { width: min(80vw, 90vh); }
     .sizes > button { padding:7px 12px; font-size:16px; border-radius:14px; }
     .bravo { top:16%; font-size: clamp(30px, 12vh, 56px); }
     #chestBtn { width: min(60vw, 50vh, 380px); }
@@ -683,7 +717,10 @@
     #simonPads { width: min(86vw, 380px, 62vh); }
     .pKey { padding-bottom: 2vh; }
     #paintTools { padding: 1vh 10px; }
-    .swatch { width: clamp(34px, 11vh, 54px); height: clamp(34px, 11vh, 54px); }
+    .swatch, .brush { width: clamp(28px, 10vh, 50px); height: clamp(28px, 10vh, 50px); border-width:3px; }
+    #paintTools { flex-wrap:nowrap; gap:6px; }
+    #lisChoices.many { width:96vw; }
+    #lisChoices.many .lisTile { width: 27vh; height: 27vh; font-size: 17vh; }
   }
 </style>
 </head>
@@ -694,6 +731,15 @@
     <button id="layoutToggle" class="topbtn right" aria-label="Zmień widok">▦ Siatka</button>
     <div class="gtitle">🎪 GIERKI</div>
     <div class="sub">Wybierz zabawę!</div>
+    <div id="ageRow">
+      <span id="ageLabel">Ile lat ma gracz?</span>
+      <div id="ageChips" class="sizes">
+        <button class="agechip" data-age="3">👶 3 lata</button>
+        <button class="agechip" data-age="6">🧒 6 lat</button>
+        <button class="agechip" data-age="9">🧑 9 lat</button>
+      </div>
+      <div id="ageNote"></div>
+    </div>
     <div id="cards">
       <button id="cardChest" class="card">
         <span class="ic">🧰</span>
@@ -823,6 +869,8 @@
       <button class="szchip" data-c="2" data-r="2">2×2</button>
       <button class="szchip" data-c="3" data-r="2">3×2</button>
       <button class="szchip" data-c="3" data-r="3">3×3</button>
+      <button class="szchip" data-c="4" data-r="4">4×4</button>
+      <button class="szchip" data-c="5" data-r="5">5×5</button>
     </div>
   </div>
 
@@ -854,6 +902,8 @@
       <button class="mzchip" data-c="2" data-r="2">2×2</button>
       <button class="mzchip" data-c="3" data-r="2">3×2</button>
       <button class="mzchip" data-c="4" data-r="3">4×3</button>
+      <button class="mzchip" data-c="4" data-r="4">4×4</button>
+      <button class="mzchip" data-c="5" data-r="4">5×4</button>
     </div>
   </div>
 
@@ -872,6 +922,7 @@
       <button class="lzchip" data-n="2">🙂 2</button>
       <button class="lzchip" data-n="3">😃 3</button>
       <button class="lzchip" data-n="4">🤩 4</button>
+      <button class="lzchip" data-n="6">🚀 6</button>
     </div>
   </div>
 
@@ -883,6 +934,11 @@
     <div class="gtitle">🫧 BĄBELKI</div>
     <div style="flex:1"></div>
     <div id="bubHint" class="hint">Łap bąbelki palcem — pyk!</div>
+    <div id="bubSizes" class="sizes under">
+      <button class="bzchip" data-n="1">🐢 Wolno</button>
+      <button class="bzchip" data-n="2">🐇 Szybko</button>
+      <button class="bzchip" data-n="3">🚀 Łap tylko…</button>
+    </div>
   </div>
 
   <!-- ══════════════ CIENIE (shadows) ══════════════ -->
@@ -899,6 +955,7 @@
       <button class="hzchip" data-n="2">🙂 2</button>
       <button class="hzchip" data-n="3">😃 3</button>
       <button class="hzchip" data-n="4">🤩 4</button>
+      <button class="hzchip" data-n="6">🚀 6</button>
     </div>
   </div>
 
@@ -907,7 +964,12 @@
     <button class="topbtn left homeBtn" aria-label="Menu">🏠</button>
     <div class="gtitle">🎹 PIANINO</div>
     <div id="pianoArea"><div id="pianoKeys"></div></div>
-    <div class="hint">Naciskaj klawisze — graj!</div>
+    <div id="pianoHint" class="hint">Naciskaj klawisze — graj!</div>
+    <div id="pianoSizes" class="sizes">
+      <button class="pnchip" data-n="0">🎵 Graj</button>
+      <button class="pnchip" data-n="1">⭐ Melodia</button>
+      <button class="pnchip" data-n="2">🌟 Trudna</button>
+    </div>
   </div>
 
   <!-- ══════════════ MALOWANIE (finger paint) ══════════════ -->
@@ -924,7 +986,12 @@
     <div id="whackCounter">⭐ <span id="whackCount">0</span></div>
     <div class="gtitle">🔨 STUKANKA</div>
     <div id="whackArea"><div id="whackGrid"></div></div>
-    <div class="hint">Stukaj obrazki, gdy wyskoczą!</div>
+    <div id="whackHint" class="hint">Stukaj obrazki, gdy wyskoczą!</div>
+    <div id="whackSizes" class="sizes under">
+      <button class="wzchip" data-n="1">🐢 Wolno</button>
+      <button class="wzchip" data-n="2">🐇 Szybko</button>
+      <button class="wzchip" data-n="3">🚀 Uwaga 💣</button>
+    </div>
   </div>
 
   <!-- ══════════════ POLICZ! (counting) ══════════════ -->
@@ -940,6 +1007,8 @@
     <div id="countSizes" class="sizes">
       <button class="czchip" data-n="3">do 3</button>
       <button class="czchip" data-n="5">do 5</button>
+      <button class="czchip" data-n="10">do 10</button>
+      <button class="czchip" data-n="20">➕➖ 20</button>
     </div>
   </div>
 
@@ -954,6 +1023,8 @@
       <button class="ozchip" data-c="2" data-r="2">2×2</button>
       <button class="ozchip" data-c="3" data-r="2">3×2</button>
       <button class="ozchip" data-c="3" data-r="3">3×3</button>
+      <button class="ozchip" data-c="4" data-r="4">4×4</button>
+      <button class="ozchip" data-c="5" data-r="5">5×5</button>
     </div>
   </div>
 
@@ -971,6 +1042,8 @@
       <button class="szcchip" data-n="2">🙂 2</button>
       <button class="szcchip" data-n="3">😃 3</button>
       <button class="szcchip" data-n="4">🤩 4</button>
+      <button class="szcchip" data-n="6">🌈 6</button>
+      <button class="szcchip" data-n="0">🧠 Napisy</button>
     </div>
   </div>
 
@@ -985,6 +1058,13 @@
     </div>
     <div id="mazeBravo" class="bravo">BRAWO! 🎉</div>
     <div id="mazeHint" class="hint">Poprowadź palcem od 🐭 do 🧀!</div>
+    <div id="mazeSizes" class="sizes">
+      <button class="mlchip" data-n="1">1</button>
+      <button class="mlchip" data-n="2">2</button>
+      <button class="mlchip" data-n="3">3</button>
+      <button class="mlchip" data-n="4">4</button>
+      <button class="mlchip" data-n="5">5</button>
+    </div>
   </div>
 
   <!-- ══════════════ ŚWIATŁA (simon) ══════════════ -->
@@ -995,6 +1075,11 @@
     <div id="simonArea"><div id="simonPads"></div></div>
     <div id="simonBravo" class="bravo">BRAWO! 🎉</div>
     <div id="simonHint" class="hint">Popatrz i powtórz kolejność!</div>
+    <div id="simonSizes" class="sizes under">
+      <button class="smchip" data-n="1">🐢 Wolno</button>
+      <button class="smchip" data-n="2">🐇 Szybko</button>
+      <button class="smchip" data-n="3">🚀 6 świateł</button>
+    </div>
   </div>
 
   <div id="flash"></div>
@@ -1319,8 +1404,11 @@
     if (AC && AC.state === 'suspended' && !ttsActive) AC.resume();
     return AC;
   }
+  // `quiet` is raised while the hub's age preset silently presses every game's
+  // difficulty chip, so that doesn't fire a dozen chip/next sounds at once
+  var quiet = false;
   function tone(freq, dur, type, vol, when, slide){
-    if (ttsActive) return; // stay silent while speech owns the audio route
+    if (ttsActive || quiet) return; // stay silent while speech owns the audio route
     var ac = ctx(); if (!ac) return;
     var t = ac.currentTime + (when || 0);
     var o = ac.createOscillator(), g = ac.createGain();
@@ -1343,7 +1431,7 @@
   function sndNext(){ tone(400, 0.15, 'sine', 0.15, 0, 900); }
   function sndChip(){ tone(700, 0.1, 'sine', 0.15, 0, 1100); }
   function sndScratch(){ tone(180 + Math.random()*120, 0.05, 'sawtooth', 0.05); }
-  function buzz(p){ if (navigator.vibrate) try { navigator.vibrate(p); } catch(e){} }
+  function buzz(p){ if (quiet) return; if (navigator.vibrate) try { navigator.vibrate(p); } catch(e){} }
 
   function flash(){ flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go'); }
 
@@ -1848,8 +1936,17 @@
       cells[slot].classList.toggle('sel', slot === pz.sel);
     }
   }
+  var PZ_BGS = [
+    'linear-gradient(135deg,#fff59d 0%,#ffcc80 35%,#80deea 70%,#ce93d8 100%)',
+    'linear-gradient(135deg,#b2ff59 0%,#80deea 45%,#9fa8da 100%)',
+    'linear-gradient(135deg,#ffab91 0%,#fff176 45%,#a5d6a7 100%)',
+    'linear-gradient(135deg,#f8bbd0 0%,#b3e5fc 50%,#fff9c4 100%)',
+    'radial-gradient(circle at 30% 25%,#ffffff 0%,#b3e5fc 40%,#7986cb 100%)'
+  ];
   function newPuzzle(){
     pz.pic = pzPickPic();
+    pzBoard.style.setProperty('--pzbg', PZ_BGS[(Math.random() * PZ_BGS.length) | 0]);
+    pzTarget.style.backgroundImage = pzBoard.style.getPropertyValue('--pzbg');
     var n = pz.cols * pz.rows;
     var order = [];
     for (var i = 0; i < n; i++) order.push(i);
@@ -2221,7 +2318,7 @@
     }
   }
 
-  try { var ln = parseInt(localStorage.getItem('sk_listen') || '0', 10); if (ln >= 2 && ln <= 4) lis.count = ln; } catch(e){}
+  try { var ln = parseInt(localStorage.getItem('sk_listen') || '0', 10); if (ln >= 2 && ln <= 6) lis.count = ln; } catch(e){}
 
   var lzChips = Array.prototype.slice.call(document.querySelectorAll('.lzchip'));
   lzChips.forEach(function(chip){
@@ -2240,6 +2337,7 @@
     var pics = randomPics(lis.count);
     lis.target = pics[(Math.random() * pics.length) | 0];
     lisBravo.classList.remove('show');
+    lisChoices.classList.toggle('many', lis.count > 4);
     lisChoices.innerHTML = '';
     pics.forEach(function(p){
       var t = document.createElement('div');
@@ -2293,12 +2391,41 @@
   var bubCountEl = document.getElementById('bubCount');
   var bubbles = [], bubCount = 0, bubRAF = 0, bubLastSpawn = 0, bubPrev = 0;
   var BUB_COLORS = ['#ef5350','#ffca28','#66bb6a','#4fc3f7','#ab47bc','#ff7043','#f06292','#26c6da'];
+  // levels: 1 slow & big (3 y.), 2 lively (6 y.), 3 fast & small + "catch only X"
+  // (a target picture; other bubbles just wobble when tapped) for ~9 y.
+  var BUB_LV = {
+    1: { vy:[0.6, 0.7], size:[84, 40], every:800, max:9,  reach:34 },
+    2: { vy:[1.0, 1.4], size:[66, 46], every:600, max:14, reach:28 },
+    3: { vy:[1.7, 1.9], size:[54, 30], every:380, max:20, reach:8 }
+  };
+  var bub = { lv:2, target:null, caught:0 };
+  try { var bl = parseInt(localStorage.getItem('sk_bubble') || '0', 10); if (BUB_LV[bl]) bub.lv = bl; } catch(e){}
+  var bubHint = document.getElementById('bubHint');
+  var bzChips = Array.prototype.slice.call(document.querySelectorAll('.bzchip'));
+  bzChips.forEach(function(chip){
+    chip.addEventListener('pointerdown', function(e){
+      e.preventDefault(); e.stopPropagation();
+      bub.lv = parseInt(chip.getAttribute('data-n'), 10);
+      try { localStorage.setItem('sk_bubble', String(bub.lv)); } catch(e2){}
+      markBzChips(); sndChip();
+      if (current === 'bubble') openBubbleGame();
+    });
+  });
+  function markBzChips(){ bzChips.forEach(function(c){ c.classList.toggle('sel', parseInt(c.getAttribute('data-n'), 10) === bub.lv); }); }
+  function bubNewTarget(){
+    var prev = bub.target;
+    do { bub.target = randomPics(1)[0]; } while (prev && prev.e === bub.target.e);
+    bub.caught = 0;
+    bubHint.textContent = 'Łap tylko: ' + bub.target.e + ' ' + bub.target.w.toUpperCase() + '!';
+  }
 
   function bubSpawn(){
-    var size = Math.round(66 + Math.random() * 46);
+    var L = BUB_LV[bub.lv];
+    var size = Math.round(L.size[0] + Math.random() * L.size[1]);
     var el = document.createElement('div');
     el.className = 'bubble';
-    var pic = randomPics(1)[0];
+    // in "catch only" mode about a third of the bubbles carry the target
+    var pic = (bub.lv === 3 && bub.target && Math.random() < 0.34) ? bub.target : randomPics(1)[0];
     el.textContent = pic.e;
     var amp = 8 + Math.random() * 22;
     var x = amp + Math.random() * Math.max(10, innerWidth - size - 2 * amp);
@@ -2308,14 +2435,15 @@
     el.style.top = innerHeight + 'px';
     var col = BUB_COLORS[(Math.random() * BUB_COLORS.length) | 0];
     el.style.background = 'radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.2) 42%, ' + col + ' 100%)';
-    bubbles.push({ el:el, x:x, y:innerHeight, vy:1.0 + Math.random() * 1.4, size:size, phase:Math.random() * 6.28, amp:amp });
+    bubbles.push({ el:el, x:x, y:innerHeight, vy:L.vy[0] + Math.random() * L.vy[1], size:size, e:pic.e, phase:Math.random() * 6.28, amp:amp });
     bubField.appendChild(el);
   }
   function bubStep(ts){
     if (current !== 'bubble'){ bubRAF = 0; bubPrev = 0; return; }
     var dt = bubPrev ? Math.min(50, ts - bubPrev) : 16; bubPrev = ts;
     var f = dt / 16;
-    if (ts - bubLastSpawn > 600){ bubLastSpawn = ts; if (bubbles.length < 14) bubSpawn(); }
+    var L = BUB_LV[bub.lv];
+    if (ts - bubLastSpawn > L.every){ bubLastSpawn = ts; if (bubbles.length < L.max) bubSpawn(); }
     for (var i = bubbles.length - 1; i >= 0; i--){
       var b = bubbles[i];
       b.y -= b.vy * f; b.phase += 0.05 * f;
@@ -2337,11 +2465,16 @@
         var r = bubbles[j].el.getBoundingClientRect();
         var dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
         var d = Math.sqrt(dx*dx + dy*dy) - r.width/2;
-        if (d < 28 && d < best){ best = d; b = bubbles[j]; idx = j; }
+        if (d < BUB_LV[bub.lv].reach && d < best){ best = d; b = bubbles[j]; idx = j; }
       }
       if (b) el = b.el;
     }
     if (!b) return;
+    if (bub.lv === 3 && bub.target && b.e !== bub.target.e){
+      // not the one we're catching: wobble, no pop, no score
+      el.classList.remove('nope'); void el.offsetWidth; el.classList.add('nope');
+      tone(240, 0.12, 'sine', 0.1, 0, 180); buzz(30); return;
+    }
     bubbles.splice(idx, 1);
     var c = centerOf(el);
     el.classList.add('pop');
@@ -2349,12 +2482,16 @@
     buzz(20);
     spawnSparks(c.x, c.y, 10); spawnConfetti(c.x, c.y, 14, 7);
     bubCount++; bubCountEl.textContent = bubCount;
+    if (bub.lv === 3 && ++bub.caught >= 8){ bubNewTarget(); sayLater(bub.target.w, 200); }
     setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 260);
   });
   function openBubbleGame(){
     show('bubble');
     for (var i = 0; i < bubbles.length; i++) if (bubbles[i].el.parentNode) bubbles[i].el.parentNode.removeChild(bubbles[i].el);
     bubbles = []; bubCount = 0; bubCountEl.textContent = '0';
+    markBzChips();
+    screens.bubble.classList.toggle('target', bub.lv === 3);
+    if (bub.lv === 3) bubNewTarget(); else { bub.target = null; bubHint.textContent = 'Łap bąbelki palcem — pyk!'; }
     bubLastSpawn = 0; bubPrev = 0;
     if (!bubRAF) bubRAF = requestAnimationFrame(bubStep);
   }
@@ -2369,7 +2506,7 @@
   var shArea = document.getElementById('shArea');
   var sh = { count:3, target:null, solved:false, solvedAt:0, lock:false };
 
-  try { var shn = parseInt(localStorage.getItem('sk_shadow') || '0', 10); if (shn >= 2 && shn <= 4) sh.count = shn; } catch(e){}
+  try { var shn = parseInt(localStorage.getItem('sk_shadow') || '0', 10); if (shn >= 2 && shn <= 6) sh.count = shn; } catch(e){}
 
   var hzChips = Array.prototype.slice.call(document.querySelectorAll('.hzchip'));
   hzChips.forEach(function(chip){
@@ -2444,6 +2581,76 @@
   var PIANO_COLORS = ['#ef5350','#ff7043','#ffca28','#66bb6a','#26c6da','#42a5f5','#7e57c2','#ec407a'];
   var PIANO_EMOJI  = ['🐤','🐸','🐰','🐱','🐶','🐵','🐷','🦄'];
   var pianoBuilt = false, pianoFingers = {}; // pointerId -> last key under that finger
+  // modes: 0 free play (3 y.), 1 melody with the next key glowing (6 y.),
+  // 2 "hard": the tune is played first, the glow only appears after a hesitation (9 y.)
+  var MELODIES = [
+    { name:'Wlazł kotek na płotek', notes:[4,2,2,3,1,1,0,2,4, 4,2,2,3,1,1,0,2,0] },
+    { name:'Panie Janie',           notes:[0,1,2,0, 0,1,2,0, 2,3,4, 2,3,4] },
+    { name:'Mała gwiazdka',         notes:[0,0,4,4,5,5,4, 3,3,2,2,1,1,0] },
+    { name:'Gama w górę i w dół',   notes:[0,1,2,3,4,5,6,7, 7,6,5,4,3,2,1,0] }
+  ];
+  var piano = { mode:0, mel:0, pos:0, idleT:0, demoT:0, token:0, demo:false };
+  try { var pm = parseInt(localStorage.getItem('sk_piano') || '0', 10); if (pm >= 0 && pm <= 2) piano.mode = pm; } catch(e){}
+  var pianoHint = document.getElementById('pianoHint');
+  var pnChips = Array.prototype.slice.call(document.querySelectorAll('.pnchip'));
+  pnChips.forEach(function(chip){
+    chip.addEventListener('pointerdown', function(e){
+      e.preventDefault(); e.stopPropagation();
+      piano.mode = parseInt(chip.getAttribute('data-n'), 10);
+      try { localStorage.setItem('sk_piano', String(piano.mode)); } catch(e2){}
+      markPnChips(); sndChip();
+      if (current === 'piano') pianoStart();
+    });
+  });
+  function markPnChips(){ pnChips.forEach(function(c){ c.classList.toggle('sel', parseInt(c.getAttribute('data-n'), 10) === piano.mode); }); }
+  function pianoKeyEl(i){ return pianoKeys.children[i]; }
+  function pianoGlow(){
+    for (var i = 0; i < pianoKeys.children.length; i++) pianoKeys.children[i].classList.remove('next');
+    clearTimeout(piano.idleT);
+    if (!piano.mode || piano.demo || current !== 'piano') return;
+    var mel = MELODIES[piano.mel];
+    if (piano.pos >= mel.notes.length) return;
+    var k = pianoKeyEl(mel.notes[piano.pos]);
+    if (piano.mode === 1) k.classList.add('next');
+    else piano.idleT = setTimeout(function(){ if (current === 'piano' && !piano.demo) k.classList.add('next'); }, 2200);
+  }
+  function pianoStart(){
+    piano.token++; clearTimeout(piano.demoT); clearTimeout(piano.idleT);
+    piano.pos = 0; piano.demo = false;
+    if (!piano.mode){ pianoHint.textContent = 'Naciskaj klawisze — graj!'; pianoGlow(); return; }
+    var mel = MELODIES[piano.mel];
+    if (piano.mode === 1){ pianoHint.textContent = '🎶 ' + mel.name + ' — naciskaj świecący klawisz'; pianoGlow(); return; }
+    // hard mode: listen first, then play it back
+    piano.demo = true; pianoGlow();
+    pianoHint.textContent = '👂 Posłuchaj: ' + mel.name;
+    var tok = piano.token, i = 0;
+    var stepD = function(){
+      if (tok !== piano.token || current !== 'piano') return;
+      if (i >= mel.notes.length){ piano.demo = false; pianoHint.textContent = '🎹 Teraz Ty: ' + mel.name; pianoGlow(); return; }
+      var k = pianoKeyEl(mel.notes[i++]);
+      tone(PIANO_NOTES[+k.getAttribute('data-i')], 0.35, 'triangle', 0.2);
+      k.classList.add('down'); setTimeout(function(){ k.classList.remove('down'); }, 220);
+      piano.demoT = setTimeout(stepD, 380);
+    };
+    piano.demoT = setTimeout(stepD, 700);
+  }
+  function pianoMelodyKey(i){
+    if (!piano.mode || piano.demo) return;
+    var mel = MELODIES[piano.mel];
+    if (i !== mel.notes[piano.pos]) return; // a wrong key just plays — no penalty
+    piano.pos++;
+    if (piano.pos >= mel.notes.length){
+      clearTimeout(piano.idleT);
+      var c = centerOf(pianoKeys); celebrate(c.x, c.y - 60);
+      setTimeout(sndOpen, 350); buzz([60, 40, 120]);
+      pianoHint.textContent = 'BRAWO! Melodia zagrana: ' + mel.name + '!';
+      piano.mel = (piano.mel + 1) % MELODIES.length;
+      var tok = piano.token;
+      piano.demoT = setTimeout(function(){ if (tok === piano.token && current === 'piano') pianoStart(); }, 2600);
+      return;
+    }
+    pianoGlow();
+  }
   // fire a key's note + effect; sparks land at the finger (x,y), not the key centre
   function pianoNote(el, x, y){
     if (!el) return;
@@ -2456,6 +2663,7 @@
     if (x == null){ var c = centerOf(el); x = c.x; y = c.y; }
     spawnSparks(x, y, 12); spawnConfetti(x, y, 10, 6);
     clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('down'); }, 140);
+    pianoMelodyKey(i);
   }
   // which key sits under this screen point (works during a touch-drag, unlike pointerover)
   function pianoKeyAt(x, y){ var el = document.elementFromPoint(x, y); return el ? el.closest('.pKey') : null; }
@@ -2489,7 +2697,7 @@
     pianoKeys.addEventListener('pointerup', releaseP);
     pianoKeys.addEventListener('pointercancel', releaseP);
   }
-  function openPianoGame(){ buildPiano(); pianoFingers = {}; show('piano'); }
+  function openPianoGame(){ buildPiano(); pianoFingers = {}; markPnChips(); show('piano'); pianoStart(); }
 
   // ══════════════════════════════════════════════════════════════
   //  MALOWANIE PALCEM (finger paint on a canvas)
@@ -2500,6 +2708,8 @@
   var PAINT_COLORS = ['#ef5350','#ff9800','#ffd54f','#66bb6a','#42a5f5','#7e57c2','#f06292','#8d6e63','#212121'];
   var paint = { color:'#ef5350', rainbow:false, hue:0, drawing:false, lx:0, ly:0, built:false, w:0, h:0 };
 
+  paint.brush = 0;
+  try { var pbr = parseInt(localStorage.getItem('sk_brush') || '0', 10); if (pbr >= 0 && pbr <= 2) paint.brush = pbr; } catch(e){}
   try { var pcIdx = parseInt(localStorage.getItem('sk_paint') || '0', 10); if (pcIdx >= 0 && pcIdx < PAINT_COLORS.length) paint.color = PAINT_COLORS[pcIdx]; } catch(e){}
 
   function buildPaintTools(){
@@ -2517,9 +2727,19 @@
     var clear = document.createElement('button');
     clear.className = 'swatch tool'; clear.id = 'paintClear'; clear.textContent = '🧽';
     paintTools.appendChild(clear);
+    // brush thickness: thick for little hands, thin for detailed drawing
+    [22, 14, 7].forEach(function(d, i){
+      var br = document.createElement('button');
+      br.className = 'brush'; br.setAttribute('data-b', i);
+      br.innerHTML = '<i style="width:' + d + 'px;height:' + d + 'px"></i>';
+      paintTools.appendChild(br);
+    });
+    markBrush();
 
     paintTools.addEventListener('pointerdown', function(e){
       e.preventDefault(); e.stopPropagation(); ctx();
+      var bt = e.target.closest('.brush');
+      if (bt){ setBrush(parseInt(bt.getAttribute('data-b'), 10)); sndChip(); return; }
       var t = e.target.closest('.swatch'); if (!t) return;
       if (t.id === 'paintClear'){ paintWipe(); sndChip(); return; }
       if (t.id === 'paintRainbow'){
@@ -2531,6 +2751,16 @@
       try { localStorage.setItem('sk_paint', String(idx)); } catch(e2){}
       sndChip(); markSwatches(t);
     });
+  }
+  var BRUSH_W = [[0.085, 18], [0.05, 10], [0.022, 5]]; // [fraction of the short side, min px]
+  function setBrush(i){
+    paint.brush = i;
+    try { localStorage.setItem('sk_brush', String(i)); } catch(e){}
+    markBrush();
+  }
+  function markBrush(){
+    var bs = paintTools.querySelectorAll('.brush');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('sel', i === paint.brush);
   }
   function markSwatches(sel){
     var ss = paintTools.querySelectorAll('.swatch');
@@ -2566,7 +2796,8 @@
   }
   var paintFingers = {}; // pointerId -> {x,y}: several fingers paint separate lines
   function paintStroke(x, y){
-    var lw = Math.max(14, Math.min(paint.w, paint.h) * 0.055);
+    var bw = BRUSH_W[paint.brush] || BRUSH_W[0];
+    var lw = Math.max(bw[1], Math.min(paint.w, paint.h) * bw[0]);
     pcx.strokeStyle = paint.rainbow ? ('hsl(' + (paint.hue % 360) + ',85%,55%)') : paint.color;
     pcx.lineWidth = lw;
     pcx.beginPath();
@@ -2618,7 +2849,27 @@
   // ══════════════════════════════════════════════════════════════
   var whackGrid = document.getElementById('whackGrid');
   var whackCountEl = document.getElementById('whackCount');
-  var whack = { holes:[], score:0, spawnT:0, built:false };
+  var whack = { holes:[], score:0, spawnT:0, built:false, lv:2 };
+  // levels: up = how long a picture stays out, gap = time between pops, bomb =
+  // share of 💣 that must NOT be tapped (costs a point) — 3 / 6 / 9 years
+  var WHACK_LV = {
+    1: { up:[1500, 1000], gap:[1000, 700], bomb:0 },
+    2: { up:[900, 800],   gap:[650, 700],  bomb:0 },
+    3: { up:[650, 450],   gap:[380, 420],  bomb:0.25 }
+  };
+  try { var wl = parseInt(localStorage.getItem('sk_whack') || '0', 10); if (WHACK_LV[wl]) whack.lv = wl; } catch(e){}
+  var whackHint = document.getElementById('whackHint');
+  var wzChips = Array.prototype.slice.call(document.querySelectorAll('.wzchip'));
+  wzChips.forEach(function(chip){
+    chip.addEventListener('pointerdown', function(e){
+      e.preventDefault(); e.stopPropagation();
+      whack.lv = parseInt(chip.getAttribute('data-n'), 10);
+      try { localStorage.setItem('sk_whack', String(whack.lv)); } catch(e2){}
+      markWzChips(); sndChip();
+      if (current === 'whack') openWhackGame();
+    });
+  });
+  function markWzChips(){ wzChips.forEach(function(c){ c.classList.toggle('sel', parseInt(c.getAttribute('data-n'), 10) === whack.lv); }); }
   function buildWhack(){
     if (whack.built) return; whack.built = true;
     for (var i = 0; i < 6; i++){
@@ -2643,6 +2894,11 @@
     hole.up = false; clearTimeout(hole.hideT);
     hole.el.classList.remove('up'); hole.el.classList.add('bonk');
     var e = hole.el; setTimeout(function(){ e.classList.remove('bonk'); }, 320);
+    if (hole.bomb){
+      tone(120, 0.35, 'sawtooth', 0.12, 0, 60); buzz([80, 40, 80]); flash();
+      whack.score = Math.max(0, whack.score - 1); whackCountEl.textContent = whack.score;
+      return;
+    }
     tone(700, 0.1, 'square', 0.14); tone(1000, 0.14, 'sine', 0.16, 0, 1500); buzz(25);
     var c = centerOf(hole.el); spawnSparks(c.x, c.y, 10); spawnConfetti(c.x, c.y, 16, 7);
     whack.score++; whackCountEl.textContent = whack.score;
@@ -2651,23 +2907,29 @@
     var free = whack.holes.filter(function(h){ return !h.up; });
     if (!free.length) return;
     var hole = free[(Math.random() * free.length) | 0];
-    hole.mole.textContent = randomPics(1)[0].e;
+    var L = WHACK_LV[whack.lv];
+    hole.bomb = Math.random() < L.bomb;
+    hole.mole.textContent = hole.bomb ? '💣' : randomPics(1)[0].e;
+    hole.el.classList.toggle('bomb', hole.bomb);
     hole.el.classList.remove('bonk'); hole.up = true; hole.el.classList.add('up');
     tone(300, 0.08, 'sine', 0.06, 0, 420);
-    var dur = 900 + Math.random() * 800;
+    var dur = L.up[0] + Math.random() * L.up[1];
     clearTimeout(hole.hideT);
     hole.hideT = setTimeout(function(){ if (hole.up){ hole.up = false; hole.el.classList.remove('up'); } }, dur);
   }
   function whackTick(){
     if (current !== 'whack') return;
     whackPop();
-    whack.spawnT = setTimeout(whackTick, 650 + Math.random() * 700);
+    var L = WHACK_LV[whack.lv];
+    whack.spawnT = setTimeout(whackTick, L.gap[0] + Math.random() * L.gap[1]);
   }
   function openWhackGame(){
     buildWhack();
     clearTimeout(whack.spawnT);
     for (var i = 0; i < whack.holes.length; i++){ var h = whack.holes[i]; h.up = false; clearTimeout(h.hideT); h.el.classList.remove('up', 'bonk'); }
     whack.score = 0; whackCountEl.textContent = '0';
+    markWzChips();
+    whackHint.textContent = whack.lv === 3 ? 'Stukaj obrazki, ale NIE 💣!' : 'Stukaj obrazki, gdy wyskoczą!';
     show('whack');
     whack.spawnT = setTimeout(whackTick, 500);
   }
@@ -2680,9 +2942,12 @@
   var countBravo = document.getElementById('countBravo');
   var countHint = document.getElementById('countHint');
   var countArea = document.getElementById('countArea');
-  var NUM_WORDS = ['', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć'];
-  var cnt = { max:3, n:0, pic:null, solved:false, solvedAt:0, lock:false };
-  try { var cm = parseInt(localStorage.getItem('sk_liczby') || '0', 10); if (cm === 3 || cm === 5) cnt.max = cm; } catch(e){}
+  var NUM_WORDS = ['zero', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', 'osiem', 'dziewięć', 'dziesięć',
+    'jedenaście', 'dwanaście', 'trzynaście', 'czternaście', 'piętnaście', 'szesnaście', 'siedemnaście', 'osiemnaście', 'dziewiętnaście', 'dwadzieścia'];
+  // levels: count up to 3 / 5 / 10 pictures (ages 3–6), or 20 = adding and
+  // subtracting within 20 with four answer choices (school age)
+  var cnt = { max:3, n:0, pic:null, solved:false, solvedAt:0, lock:false, eq:'', say:'' };
+  try { var cm = parseInt(localStorage.getItem('sk_liczby') || '0', 10); if (cm === 3 || cm === 5 || cm === 10 || cm === 20) cnt.max = cm; } catch(e){}
   var czChips = Array.prototype.slice.call(document.querySelectorAll('.czchip'));
   czChips.forEach(function(chip){
     chip.addEventListener('pointerdown', function(e){
@@ -2695,15 +2960,45 @@
   function markCzChips(){ czChips.forEach(function(c){ c.classList.toggle('sel', parseInt(c.getAttribute('data-n'), 10) === cnt.max); }); }
   function newCount(){
     cnt.solved = false; cnt.lock = false;
-    var prevN = cnt.n, prevPic = cnt.pic;
-    do { cnt.n = 1 + ((Math.random() * cnt.max) | 0); } while (cnt.n === prevN && cnt.max > 1);
-    do { cnt.pic = randomPics(1)[0]; } while (prevPic && cnt.pic.e === prevPic.e);
     countBravo.classList.remove('show');
-    countHint.textContent = 'Ile jest obrazków? Wskaż cyfrę!';
     countItems.innerHTML = '';
-    for (var i = 0; i < cnt.n; i++){ var s = document.createElement('span'); s.textContent = cnt.pic.e; s.style.animationDelay = (i * 0.06) + 's'; countItems.appendChild(s); }
     countChoices.innerHTML = '';
-    for (var d = 1; d <= cnt.max; d++){ var b = document.createElement('button'); b.className = 'cntBtn'; b.textContent = String(d); b.setAttribute('data-d', d); countChoices.appendChild(b); }
+    var prevN = cnt.n, choices = [], d;
+    if (cnt.max === 20){
+      // arithmetic: a + b or a − b, result 0..20
+      var a, b2, plus;
+      do {
+        plus = Math.random() < 0.55;
+        if (plus){ a = 1 + ((Math.random() * 15) | 0); b2 = 1 + ((Math.random() * (20 - a)) | 0); cnt.n = a + b2; }
+        else { a = 5 + ((Math.random() * 16) | 0); b2 = 1 + ((Math.random() * a) | 0); cnt.n = a - b2; }
+      } while (cnt.n === prevN);
+      cnt.eq = a + (plus ? ' + ' : ' − ') + b2 + ' = ?';
+      cnt.say = NUM_WORDS[a] + (plus ? ' plus ' : ' minus ') + NUM_WORDS[b2] + ' to ' + NUM_WORDS[cnt.n];
+      var eq = document.createElement('span'); eq.className = 'eq'; eq.textContent = cnt.eq;
+      countItems.appendChild(eq); countItems.classList.remove('small');
+      choices = [cnt.n];
+      while (choices.length < 4){
+        d = cnt.n + (Math.random() < 0.5 ? -1 : 1) * (1 + ((Math.random() * 3) | 0));
+        if (d >= 0 && d <= 20 && choices.indexOf(d) < 0) choices.push(d);
+      }
+      shuffle(choices);
+      countHint.textContent = 'Policz w głowie i wskaż wynik!';
+    } else {
+      var prevPic = cnt.pic;
+      do { cnt.n = 1 + ((Math.random() * cnt.max) | 0); } while (cnt.n === prevN && cnt.max > 1);
+      do { cnt.pic = randomPics(1)[0]; } while (prevPic && cnt.pic.e === prevPic.e);
+      cnt.say = NUM_WORDS[cnt.n];
+      countItems.classList.toggle('small', cnt.n > 5);
+      for (var i = 0; i < cnt.n; i++){
+        // rows of five, like fingers on a hand — easier to count big numbers
+        if (i === 5){ var br = document.createElement('i'); br.className = 'brk'; countItems.appendChild(br); }
+        var sp = document.createElement('span'); sp.textContent = cnt.pic.e; sp.style.animationDelay = (i * 0.05) + 's'; countItems.appendChild(sp);
+      }
+      for (d = 1; d <= cnt.max; d++) choices.push(d);
+      countHint.textContent = 'Ile jest obrazków? Wskaż cyfrę!';
+    }
+    countChoices.classList.toggle('ten', choices.length > 5);
+    choices.forEach(function(v){ var bt = document.createElement('button'); bt.className = 'cntBtn'; bt.textContent = String(v); bt.setAttribute('data-d', v); countChoices.appendChild(bt); });
     sndNext();
   }
   function countTap(btn){
@@ -2714,8 +3009,9 @@
       sndOpen(); buzz([60, 40, 120]);
       var c = centerOf(countItems); celebrate(c.x, c.y);
       countBravo.classList.remove('show'); void countBravo.offsetWidth; countBravo.classList.add('show');
+      if (cnt.max === 20) countItems.firstChild.textContent = cnt.eq.replace('?', cnt.n);
       countHint.textContent = 'BRAWO! To ' + cnt.n + '! Stuknij, by grać dalej.';
-      sayLater(NUM_WORDS[cnt.n], 300);
+      sayLater(cnt.say, 300);
     } else {
       btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
       tone(280, 0.2, 'sine', 0.14, 0, 170); buzz(50);
@@ -2757,14 +3053,32 @@
     var cells = oddBoard.children;
     for (var i = 0; i < cells.length; i++) cells[i].style.fontSize = Math.floor(cell * 0.6) + 'px';
   }
+  // big boards (older kids) use look-alike pairs, so spotting the odd one takes
+  // real attention instead of a glance
+  var ODD_ALIKE = [
+    [['kotek','🐱'],['kot','🐈']], [['piesek','🐶'],['pies','🐕']], [['jabłko','🍎'],['pomidor','🍅']],
+    [['jabłko','🍏'],['gruszka','🍐']], [['gwiazdka','⭐'],['błyszcząca gwiazdka','🌟']], [['rybka','🐟'],['rybka tropikalna','🐠']],
+    [['delfin','🐬'],['wieloryb','🐳']], [['autko','🚗'],['taksówka','🚕']], [['autko','🚗'],['policja','🚓']],
+    [['wisienki','🍒'],['truskawka','🍓']], [['tygrysek','🐯'],['lew','🦁']], [['kurczaczek','🐤'],['kurczaczek w jajku','🐣']],
+    [['buźka','😀'],['uśmiechnięta buźka','😃']], [['czerwone serce','❤️'],['pomarańczowe serce','🧡']], [['tulipan','🌷'],['różyczka','🌹']],
+    [['krówka','🐮'],['świnka','🐷']], [['żółwik','🐢'],['jaszczurka','🦎']], [['drzewko','🌳'],['choinka','🌲']],
+    [['małpka','🐵'],['małpka','🙈']], [['koszykówka','🏀'],['pomarańcza','🍊']], [['niebieskie serce','💙'],['fioletowe serce','💜']],
+    [['autobus','🚌'],['trolejbus','🚎']], [['księżyc','🌙'],['banan','🍌']],
+    [['zegar','🕐'],['zegar','🕒']], [['niedźwiadek','🐻'],['koala','🐨']]
+  ];
   function newOdd(){
     odd.solved = false; odd.lock = false;
     var n = odd.cols * odd.rows;
     var two = randomPics(2); var common = two[0], oddP = two[1];
+    if (n >= 16){
+      var pr = ODD_ALIKE[(Math.random() * ODD_ALIKE.length) | 0];
+      if (Math.random() < 0.5) pr = [pr[1], pr[0]];
+      common = { w: pr[0][0], e: pr[0][1] }; oddP = { w: pr[1][0], e: pr[1][1] };
+    }
     odd.oddPic = oddP;
     var oddSlot = (Math.random() * n) | 0;
     oddBravo.classList.remove('show');
-    oddHint.textContent = 'Znajdź obrazek, który jest inny!';
+    oddHint.textContent = n >= 16 ? 'Uważnie! Jeden obrazek jest trochę inny.' : 'Znajdź obrazek, który jest inny!';
     oddBoard.innerHTML = '';
     for (var i = 0; i < n; i++){
       var c = document.createElement('div'); c.className = 'oddCell';
@@ -2816,10 +3130,14 @@
     { name:'żółty',        col:'#ffca28', ems:['💛','🟡','🟨','⭐','🍋','🧀'] },
     { name:'zielony',      col:'#66bb6a', ems:['💚','🟢','🟩','🍏','🥦','🐸'] },
     { name:'fioletowy',    col:'#ab47bc', ems:['💜','🟣','🟪','🍇','🍆','🔮'] },
-    { name:'pomarańczowy', col:'#ff9800', ems:['🧡','🟠','🟧','🍊','🥕','🏀'] }
+    { name:'pomarańczowy', col:'#ff9800', ems:['🧡','🟠','🟧','🍊','🥕','🏀'] },
+    { name:'różowy',       col:'#f06292', ems:['💗','🌸','🐷','🎀','🦩','💖'] },
+    { name:'brązowy',      col:'#8d6e63', ems:['🤎','🟤','🟫','🐻','🍫','🪵'] }
   ];
+  // count 0 = "🧠 Napisy": a colour WORD printed in a different ink; the child
+  // picks the basket of the INK colour (Stroop task — reading age, ~8–9 y.)
   var sort = { count:3, target:0, palette:[], solved:false, solvedAt:0, lock:false };
-  try { var sn = parseInt(localStorage.getItem('sk_sort') || '0', 10); if (sn >= 2 && sn <= 4) sort.count = sn; } catch(e){}
+  try { var snr = localStorage.getItem('sk_sort'), sn = parseInt(snr, 10); if (snr !== null && ((sn >= 2 && sn <= 4) || sn === 6 || sn === 0)) sort.count = sn; } catch(e){}
   var szcChips = Array.prototype.slice.call(document.querySelectorAll('.szcchip'));
   szcChips.forEach(function(chip){
     chip.addEventListener('pointerdown', function(e){
@@ -2833,13 +3151,24 @@
   function newSort(){
     sort.solved = false; sort.lock = false;
     var idx = []; for (var i = 0; i < SORT_COLORS.length; i++) idx.push(i); shuffle(idx);
-    sort.palette = idx.slice(0, sort.count);
+    var stroop = sort.count === 0;
+    sort.palette = idx.slice(0, stroop ? 4 : sort.count);
     sort.target = sort.palette[(Math.random() * sort.palette.length) | 0];
     sortBravo.classList.remove('show');
-    sortHint.textContent = 'Do którego koszyka pasuje kolor?';
-    // a random shape in the target colour (varies each round)
-    var ems = SORT_COLORS[sort.target].ems;
-    sortItem.textContent = ems[(Math.random() * ems.length) | 0];
+    sortHint.textContent = stroop ? 'Jakiego koloru są LITERY? (nie czytaj słowa!)' : 'Do którego koszyka pasuje kolor?';
+    sortItem.classList.toggle('word', stroop);
+    if (stroop){
+      // the word names another colour that is also among the baskets (the trap)
+      var others = sort.palette.filter(function(ci){ return ci !== sort.target; });
+      var wordCi = others[(Math.random() * others.length) | 0];
+      sortItem.textContent = SORT_COLORS[wordCi].name.toUpperCase();
+      sortItem.style.color = SORT_COLORS[sort.target].col;
+    } else {
+      // a random shape in the target colour (varies each round)
+      var ems = SORT_COLORS[sort.target].ems;
+      sortItem.textContent = ems[(Math.random() * ems.length) | 0];
+      sortItem.style.color = '';
+    }
     sortItem.style.animation = 'none'; void sortItem.offsetWidth; sortItem.style.animation = '';
     sortBaskets.innerHTML = '';
     sort.palette.forEach(function(ci){
@@ -2882,17 +3211,91 @@
   var mazeArea = document.getElementById('mazeArea');
   var mazeBravo = document.getElementById('mazeBravo');
   var mazeHint = document.getElementById('mazeHint');
-  var maze = { w:0, h:0, walls:[], start:{x:0,y:0}, goal:{x:0,y:0}, goalR:0, drawing:false, done:false, doneAt:0, lx:0, ly:0, flip:false };
-  function mzRoundRect(g, x, y, w, h, r){ r = Math.min(r, w/2, h/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+  var maze = { w:0, h:0, walls:[], t:16, start:{x:0,y:0}, goal:{x:0,y:0}, goalR:0, drawing:false, done:false, doneAt:0,
+    lx:0, ly:0, flip:false, lv:1, grid:null, cs:0, ox:0, oy:0, trail:[] };
+  // levels: 1 = the original two-hedge slalom (3 y.); 2–5 = generated grid mazes,
+  // [cells on the short side, cells on the long side] — always a new layout
+  var MAZE_LV = { 2:[2,3], 3:[3,5], 4:[5,7], 5:[7,10] };
+  try { var ml = parseInt(localStorage.getItem('sk_maze') || '0', 10); if (ml >= 1 && ml <= 5) maze.lv = ml; } catch(e){}
+  var mlChips = Array.prototype.slice.call(document.querySelectorAll('.mlchip'));
+  mlChips.forEach(function(chip){
+    chip.addEventListener('pointerdown', function(e){
+      e.preventDefault(); e.stopPropagation();
+      maze.lv = parseInt(chip.getAttribute('data-n'), 10);
+      try { localStorage.setItem('sk_maze', String(maze.lv)); } catch(e2){}
+      markMlChips(); sndChip();
+      if (current === 'maze') newMaze();
+    });
+  });
+  function markMlChips(){ mlChips.forEach(function(c){ c.classList.toggle('sel', parseInt(c.getAttribute('data-n'), 10) === maze.lv); }); }
+
+  // perfect maze on a cols×rows grid (iterative depth-first backtracker):
+  // cell.r / cell.b = wall on the right / bottom side still standing
+  function mazeCarve(cols, rows){
+    var g = [], x, y;
+    for (y = 0; y < rows; y++){ g.push([]); for (x = 0; x < cols; x++) g[y].push({ r:true, b:true, seen:false }); }
+    var stack = [[0, (Math.random() * rows) | 0]];
+    g[stack[0][1]][0].seen = true;
+    while (stack.length){
+      var cur = stack[stack.length - 1], cx = cur[0], cy = cur[1], nb = [];
+      if (cx > 0 && !g[cy][cx-1].seen) nb.push([cx-1, cy]);
+      if (cx < cols-1 && !g[cy][cx+1].seen) nb.push([cx+1, cy]);
+      if (cy > 0 && !g[cy-1][cx].seen) nb.push([cx, cy-1]);
+      if (cy < rows-1 && !g[cy+1][cx].seen) nb.push([cx, cy+1]);
+      if (!nb.length){ stack.pop(); continue; }
+      var n = nb[(Math.random() * nb.length) | 0], nx = n[0], ny = n[1];
+      if (nx > cx) g[cy][cx].r = false; else if (nx < cx) g[ny][nx].r = false;
+      else if (ny > cy) g[cy][cx].b = false; else g[ny][nx].b = false;
+      g[ny][nx].seen = true; stack.push(n);
+    }
+    // start: a random cell in the left column; goal: the right-column cell with
+    // the longest path from it (BFS), so the trip always crosses the maze
+    var sy = (Math.random() * rows) | 0, dist = {}, q = [[0, sy]]; dist['0,' + sy] = 0;
+    while (q.length){
+      var c0 = q.shift(), px = c0[0], py = c0[1], d0 = dist[px + ',' + py];
+      var moves = [];
+      if (px < cols-1 && !g[py][px].r) moves.push([px+1, py]);
+      if (px > 0 && !g[py][px-1].r) moves.push([px-1, py]);
+      if (py < rows-1 && !g[py][px].b) moves.push([px, py+1]);
+      if (py > 0 && !g[py-1][px].b) moves.push([px, py-1]);
+      moves.forEach(function(m){ var k = m[0] + ',' + m[1]; if (!(k in dist)){ dist[k] = d0 + 1; q.push(m); } });
+    }
+    var gy = 0, best = -1;
+    for (y = 0; y < rows; y++){ var dd = dist[(cols-1) + ',' + y]; if (dd > best){ best = dd; gy = y; } }
+    return { cells:g, cols:cols, rows:rows, sy:sy, gy:gy };
+  }
   function mazeGeometry(){
-    var w = maze.w, h = maze.h, t = Math.max(16, w * 0.07);
-    var ax = w * 0.4 - t/2, bx = w * 0.66 - t/2;
-    maze.walls = maze.flip
-      ? [ { x:ax, y:h*0.4, w:t, h:h*0.6 }, { x:bx, y:0, w:t, h:h*0.6 } ]
-      : [ { x:ax, y:0, w:t, h:h*0.6 },     { x:bx, y:h*0.4, w:t, h:h*0.6 } ];
-    maze.start = { x:w*0.1, y:h*0.5 };
-    maze.goal = { x:w*0.9, y:h*0.5 };
-    maze.goalR = Math.max(28, w*0.09);
+    var w = maze.w, h = maze.h;
+    if (maze.lv <= 1 || !maze.grid){
+      // classic slalom: two vertical hedges as thick segments
+      var t = Math.max(16, w * 0.07), ax = w * 0.4, bx = w * 0.66;
+      maze.t = t;
+      maze.walls = maze.flip
+        ? [ { x1:ax, y1:h*0.4 + t/2, x2:ax, y2:h + t }, { x1:bx, y1:-t, x2:bx, y2:h*0.6 - t/2 } ]
+        : [ { x1:ax, y1:-t, x2:ax, y2:h*0.6 - t/2 },    { x1:bx, y1:h*0.4 + t/2, x2:bx, y2:h + t } ];
+      maze.start = { x:w*0.1, y:h*0.5 }; maze.goal = { x:w*0.9, y:h*0.5 };
+      maze.goalR = Math.max(28, w*0.09); maze.cs = Math.min(w, h) * 0.3;
+      return;
+    }
+    var G = maze.grid, pad = 6;
+    var cs = Math.min((w - 2*pad) / G.cols, (h - 2*pad) / G.rows);
+    var ox = (w - cs * G.cols) / 2, oy = (h - cs * G.rows) / 2;
+    maze.cs = cs; maze.ox = ox; maze.oy = oy;
+    maze.t = Math.max(5, cs * 0.16);
+    var W = [], x, y;
+    W.push({ x1:ox, y1:oy, x2:ox + cs*G.cols, y2:oy });                         // top
+    W.push({ x1:ox, y1:oy + cs*G.rows, x2:ox + cs*G.cols, y2:oy + cs*G.rows }); // bottom
+    W.push({ x1:ox, y1:oy, x2:ox, y2:oy + cs*G.rows });                         // left
+    W.push({ x1:ox + cs*G.cols, y1:oy, x2:ox + cs*G.cols, y2:oy + cs*G.rows }); // right
+    for (y = 0; y < G.rows; y++) for (x = 0; x < G.cols; x++){
+      var c = G.cells[y][x];
+      if (c.r && x < G.cols-1) W.push({ x1:ox + (x+1)*cs, y1:oy + y*cs, x2:ox + (x+1)*cs, y2:oy + (y+1)*cs });
+      if (c.b && y < G.rows-1) W.push({ x1:ox + x*cs, y1:oy + (y+1)*cs, x2:ox + (x+1)*cs, y2:oy + (y+1)*cs });
+    }
+    maze.walls = W;
+    maze.start = { x:ox + cs/2, y:oy + (G.sy + 0.5)*cs };
+    maze.goal = { x:ox + (G.cols - 0.5)*cs, y:oy + (G.gy + 0.5)*cs };
+    maze.goalR = cs * 0.4;
   }
   function mazeMoveMouse(x, y){
     maze.mouse = { x:x, y:y };
@@ -2902,13 +3305,26 @@
   function mazePlaceMarks(){
     var cr = mazeCanvas.getBoundingClientRect(), ar = mazeArea.getBoundingClientRect();
     var ox = cr.left - ar.left, oy = cr.top - ar.top;
+    // markers scale with the corridor so they fit small cells
+    var fs = maze.lv <= 1 ? '' : Math.max(18, Math.min(54, maze.cs * 0.66)) + 'px';
+    mazeStart.style.fontSize = fs; mazeGoal.style.fontSize = fs;
     mazeMoveMouse(maze.start.x, maze.start.y);
     mazeGoal.style.left = (ox + maze.goal.x) + 'px'; mazeGoal.style.top = (oy + maze.goal.y) + 'px';
   }
+  function mazeTrailW(){ return maze.lv <= 1 ? Math.max(10, maze.w * 0.03) : Math.max(4, maze.cs * 0.22); }
   function mazeRedraw(){
     mzx.clearRect(0, 0, maze.w, maze.h);
-    mzx.fillStyle = '#43a047';
-    for (var i = 0; i < maze.walls.length; i++){ var wl = maze.walls[i]; mzRoundRect(mzx, wl.x, wl.y, wl.w, wl.h, 12); mzx.fill(); }
+    // trail first, hedges on top
+    if (maze.trail.length > 1){
+      mzx.strokeStyle = '#ff7043'; mzx.lineWidth = mazeTrailW();
+      mzx.beginPath(); mzx.moveTo(maze.trail[0].x, maze.trail[0].y);
+      for (var j = 1; j < maze.trail.length; j++) mzx.lineTo(maze.trail[j].x, maze.trail[j].y);
+      mzx.stroke();
+    }
+    mzx.strokeStyle = '#2e7d32'; mzx.lineWidth = maze.t;
+    mzx.beginPath();
+    for (var i = 0; i < maze.walls.length; i++){ var wl = maze.walls[i]; mzx.moveTo(wl.x1, wl.y1); mzx.lineTo(wl.x2, wl.y2); }
+    mzx.stroke();
   }
   function mazeSetup(){
     var r = mazeCanvas.getBoundingClientRect();
@@ -2917,16 +3333,38 @@
     mazeCanvas.width = w * dpr; mazeCanvas.height = h * dpr;
     mzx.setTransform(dpr, 0, 0, dpr, 0, 0);
     mzx.lineCap = 'round'; mzx.lineJoin = 'round';
+    maze.trail = []; maze.drawing = false;
     mazeGeometry(); mazeRedraw(); mazePlaceMarks();
   }
   function mazePos(e){ var r = mazeCanvas.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; }
+  // a point touches a hedge if it's within half the hedge's thickness of a segment
   function mazeHitsWall(x, y){
-    for (var i = 0; i < maze.walls.length; i++){ var wl = maze.walls[i]; if (x >= wl.x && x <= wl.x + wl.w && y >= wl.y && y <= wl.y + wl.h) return true; }
+    var lim = maze.t / 2 + (maze.lv <= 1 ? 0 : 1);
+    for (var i = 0; i < maze.walls.length; i++){
+      var wl = maze.walls[i], dx = wl.x2 - wl.x1, dy = wl.y2 - wl.y1, L2 = dx*dx + dy*dy;
+      var u = L2 ? Math.max(0, Math.min(1, ((x - wl.x1)*dx + (y - wl.y1)*dy) / L2)) : 0;
+      var ex = wl.x1 + u*dx - x, ey = wl.y1 + u*dy - y;
+      if (ex*ex + ey*ey <= lim*lim) return true;
+    }
     return false;
   }
+  // first blocked point on the straight move a→b (so a fast swipe can't tunnel
+  // through a thin hedge); returns null when the whole move is clear
+  function mazeBlocked(ax, ay, bx, by){
+    var dx = bx - ax, dy = by - ay, len = Math.sqrt(dx*dx + dy*dy);
+    var steps = Math.max(1, Math.ceil(len / Math.max(2, maze.t / 3)));
+    var px = ax, py = ay;
+    for (var i = 1; i <= steps; i++){
+      var qx = ax + dx * i / steps, qy = ay + dy * i / steps;
+      if (mazeHitsWall(qx, qy)) return { x:px, y:py };
+      px = qx; py = qy;
+    }
+    return null;
+  }
   function mazeStroke(x, y){
-    mzx.strokeStyle = '#ff7043'; mzx.lineWidth = Math.max(10, maze.w * 0.03);
+    mzx.strokeStyle = '#ff7043'; mzx.lineWidth = mazeTrailW();
     mzx.beginPath(); mzx.moveTo(maze.lx, maze.ly); mzx.lineTo(x, y); mzx.stroke();
+    maze.trail.push({ x:x, y:y });
     maze.lx = x; maze.ly = y;
   }
   function mazeWin(){
@@ -2936,46 +3374,59 @@
     var cr = mazeCanvas.getBoundingClientRect();
     celebrate(cr.left + maze.goal.x, cr.top + maze.goal.y);
     mazeBravo.classList.remove('show'); void mazeBravo.offsetWidth; mazeBravo.classList.add('show');
-    mazeHint.textContent = 'BRAWO! Stuknij, by grać dalej.';
+    mazeHint.textContent = 'BRAWO! Stuknij, by zagrać w nowy labirynt.';
     sayLater('brawo', 300);
   }
   mazeCanvas.addEventListener('pointerdown', function(e){
     e.preventDefault(); ctx();
     if (maze.done){ if (Date.now() - maze.doneAt > 600) newMaze(); return; }
     var p = mazePos(e);
-    // the trip has to start at the mouse — touching down next to the cheese used
-    // to "win" without going through the maze. Elsewhere: wiggle the mouse as a hint.
+    // the trip has to continue from the mouse — touching down next to the cheese
+    // must not count. Elsewhere: wiggle the mouse as a hint.
     var m = maze.mouse || maze.start;
-    var dx0 = p.x - m.x, dy0 = p.y - m.y, reach = maze.goalR * 1.6;
-    if (dx0*dx0 + dy0*dy0 > reach*reach || mazeHitsWall(p.x, p.y)){
+    var dx0 = p.x - m.x, dy0 = p.y - m.y, reach = Math.max(34, maze.goalR * 1.6);
+    if (dx0*dx0 + dy0*dy0 > reach*reach || mazeBlocked(m.x, m.y, p.x, p.y)){
       mazeStart.classList.remove('nudge'); void mazeStart.offsetWidth; mazeStart.classList.add('nudge');
       tone(500, 0.08, 'sine', 0.08); return;
     }
     try { mazeCanvas.setPointerCapture(e.pointerId); } catch(err){}
-    maze.drawing = true; maze.lx = m.x; maze.ly = m.y; mazeStroke(p.x, p.y);
+    maze.drawing = true; maze.lx = m.x; maze.ly = m.y;
+    if (!maze.trail.length) maze.trail.push({ x:m.x, y:m.y });
+    mazeStroke(p.x, p.y);
     mazeMoveMouse(p.x, p.y);
   });
   mazeCanvas.addEventListener('pointermove', function(e){
     if (!maze.drawing || maze.done) return;
     e.preventDefault();
     var p = mazePos(e);
-    if (mazeHitsWall(p.x, p.y)){
-      // bumped a hedge: the mouse hops back home, no penalty
-      maze.drawing = false; buzz(40); tone(200, 0.14, 'sine', 0.1, 0, 140); mazeRedraw();
-      mazeMoveMouse(maze.start.x, maze.start.y); return;
+    var stop = mazeBlocked(maze.lx, maze.ly, p.x, p.y);
+    if (stop){
+      // bumped a hedge: the mouse stops right there (no reset, no penalty) —
+      // lift the finger and carry on from the mouse
+      maze.drawing = false; buzz(40); tone(200, 0.14, 'sine', 0.1, 0, 140);
+      if (stop.x !== maze.lx || stop.y !== maze.ly) mazeStroke(stop.x, stop.y);
+      mazeMoveMouse(maze.lx, maze.ly);
+      mazeStart.classList.remove('nudge'); void mazeStart.offsetWidth; mazeStart.classList.add('nudge');
+      return;
     }
     mazeStroke(p.x, p.y);
     mazeMoveMouse(p.x, p.y);
     var dx = p.x - maze.goal.x, dy = p.y - maze.goal.y;
     if (dx*dx + dy*dy < maze.goalR * maze.goalR) mazeWin();
   });
-  // lifting the finger mid-way: the mouse waits there and the trip continues
-  // from it on the next touch (only bumping a hedge sends it home)
+  // lifting the finger mid-way: the mouse waits there and the trip continues from it
   var mazeEnd = function(){ maze.drawing = false; };
   mazeCanvas.addEventListener('pointerup', mazeEnd);
   mazeCanvas.addEventListener('pointercancel', mazeEnd);
   function newMaze(){
     maze.done = false; maze.drawing = false; maze.flip = Math.random() < 0.5;
+    maze.grid = null;
+    if (maze.lv >= 2){
+      var dims = MAZE_LV[maze.lv], r = mazeCanvas.getBoundingClientRect();
+      // long side of the grid follows the long side of the screen
+      var portrait = r.height > r.width;
+      maze.grid = portrait ? mazeCarve(dims[0], dims[1]) : mazeCarve(dims[1], dims[0]);
+    }
     mazeBravo.classList.remove('show');
     mazeHint.textContent = 'Poprowadź palcem od 🐭 do 🧀!';
     mazeGoal.classList.add('pulse');
@@ -2983,6 +3434,7 @@
   }
   function openMazeGame(){
     show('maze');
+    markMlChips();
     requestAnimationFrame(function(){ requestAnimationFrame(newMaze); });
   }
 
@@ -2993,17 +3445,39 @@
   var simonBestEl = document.getElementById('simonBest');
   var simonBravo = document.getElementById('simonBravo');
   var simonHint = document.getElementById('simonHint');
-  var SIMON_COLORS = ['#ef5350', '#66bb6a', '#42a5f5', '#ffca28'];
-  var SIMON_TONES = [329.63, 261.63, 392.00, 440.00];
-  var simon = { seq:[], step:0, best:0, accept:false, built:false, pads:[], t:0 };
-  try { var sb = parseInt(localStorage.getItem('sk_simon') || '0', 10); if (sb > 0) simon.best = sb; } catch(e){}
+  var SIMON_COLORS = ['#ef5350', '#66bb6a', '#42a5f5', '#ffca28', '#ab47bc', '#ff9800'];
+  var SIMON_TONES = [329.63, 261.63, 392.00, 440.00, 523.25, 293.66];
+  // levels: 1 slow (3 y.), 2 normal (6 y.), 3 six pads + fast (9 y.)
+  var SIMON_LV = { 1:{ pads:4, gap:950, flash:0.62 }, 2:{ pads:4, gap:640, flash:0.42 }, 3:{ pads:6, gap:470, flash:0.3 } };
+  var simon = { seq:[], step:0, best:0, bests:{}, lv:2, accept:false, built:0, pads:[], t:0 };
+  try {
+    simon.bests = JSON.parse(localStorage.getItem('sk_simon_best') || '{}') || {};
+    var sb = parseInt(localStorage.getItem('sk_simon') || '0', 10); if (sb > 0 && !simon.bests[2]) simon.bests[2] = sb;
+    var sl = parseInt(localStorage.getItem('sk_simon_lv') || '0', 10); if (SIMON_LV[sl]) simon.lv = sl;
+  } catch(e){ simon.bests = {}; }
+  var smChips = Array.prototype.slice.call(document.querySelectorAll('.smchip'));
+  smChips.forEach(function(chip){
+    chip.addEventListener('pointerdown', function(e){
+      e.preventDefault(); e.stopPropagation();
+      simon.lv = parseInt(chip.getAttribute('data-n'), 10);
+      try { localStorage.setItem('sk_simon_lv', String(simon.lv)); } catch(e2){}
+      markSmChips(); sndChip();
+      if (current === 'simon') openSimonGame();
+    });
+  });
+  function markSmChips(){ smChips.forEach(function(c){ c.classList.toggle('sel', parseInt(c.getAttribute('data-n'), 10) === simon.lv); }); }
+  var simonHandlerOn = false;
   function buildSimon(){
-    if (simon.built) return; simon.built = true;
-    for (var i = 0; i < 4; i++){
+    var n = SIMON_LV[simon.lv].pads;
+    if (simon.built === n) return; simon.built = n;
+    simonPadsEl.innerHTML = ''; simon.pads = [];
+    simonPadsEl.classList.toggle('six', n === 6);
+    for (var i = 0; i < n; i++){
       var p = document.createElement('button'); p.className = 'simPad'; p.setAttribute('data-i', i);
       p.style.background = 'linear-gradient(160deg,' + SIMON_COLORS[i] + ', rgba(0,0,0,0.25))';
       simonPadsEl.appendChild(p); simon.pads.push(p);
     }
+    if (simonHandlerOn) return; simonHandlerOn = true;
     simonPadsEl.addEventListener('pointerdown', function(e){
       e.preventDefault(); ctx();
       if (!simon.accept) return;
@@ -3028,12 +3502,13 @@
         simonHint.textContent = 'Teraz Ty — powtórz!';
         return;
       }
-      simonFlash(simon.seq[i], 0.42); i++;
-      simon.t = setTimeout(stepT, 640);
+      var L = SIMON_LV[simon.lv];
+      simonFlash(simon.seq[i], L.flash); i++;
+      simon.t = setTimeout(stepT, L.gap);
     };
     simon.t = setTimeout(stepT, 500);
   }
-  function simonNext(){ simon.seq.push((Math.random() * 4) | 0); simon.step = 0; simonPlaySeq(); }
+  function simonNext(){ simon.seq.push((Math.random() * simon.pads.length) | 0); simon.step = 0; simonPlaySeq(); }
   function simonInput(i){
     if (!simon.accept) return;
     simonFlash(i, 0.28); buzz(15);
@@ -3041,7 +3516,10 @@
       simon.step++;
       if (simon.step >= simon.seq.length){
         simon.accept = false;
-        if (simon.seq.length > simon.best){ simon.best = simon.seq.length; simonBestEl.textContent = simon.best; try { localStorage.setItem('sk_simon', String(simon.best)); } catch(e){} }
+        if (simon.seq.length > simon.best){
+          simon.best = simon.bests[simon.lv] = simon.seq.length; simonBestEl.textContent = simon.best;
+          try { localStorage.setItem('sk_simon_best', JSON.stringify(simon.bests)); if (simon.lv === 2) localStorage.setItem('sk_simon', String(simon.best)); } catch(e){}
+        }
         var c = centerOf(simonPadsEl); spawnConfetti(c.x, c.y, 34, 9); flash(); buzz([50, 40, 80]);
         simonBravo.classList.remove('show'); void simonBravo.offsetWidth; simonBravo.classList.add('show');
         simonHint.textContent = 'BRAWO! Dłuższa kolejność...';
@@ -3060,7 +3538,9 @@
     buildSimon();
     clearTimeout(simon.t);
     simon.seq = []; simon.step = 0; simon.accept = false;
+    simon.best = simon.bests[simon.lv] || 0;
     simonBestEl.textContent = simon.best;
+    markSmChips();
     simonBravo.classList.remove('show');
     simonPadsEl.classList.remove('wait');
     show('simon');
@@ -3086,7 +3566,7 @@
   document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 
   // unlock audio + speech on the very first user gesture (needed on iOS/iPad)
-  document.addEventListener('pointerdown', function(){ ctx(); primeSpeech(); }, true);
+  document.addEventListener('pointerdown', function(){ if (quiet) return; ctx(); primeSpeech(); }, true);
 
   applyTheme(THEMES[0]);
   markSizeChips();
@@ -3096,6 +3576,58 @@
   markCzChips();
   markOzChips();
   markSzcChips();
+  markBzChips(); markPnChips(); markWzChips(); markMlChips(); markSmChips();
+
+  // ══════════════════════════════════════════════════════════════
+  //  AGE PRESETS — one tap in the hub sets every game's difficulty for a
+  //  3-, 6- or 9-year-old (each game's own chips can still fine-tune it)
+  // ══════════════════════════════════════════════════════════════
+  var AGE_PRESETS = {
+    3: { chips:['.szchip[data-c="2"][data-r="2"]', '.mzchip[data-c="3"][data-r="2"]', '.lzchip[data-n="2"]', '.hzchip[data-n="2"]',
+                '.czchip[data-n="3"]', '.ozchip[data-c="2"][data-r="2"]', '.szcchip[data-n="2"]', '.bzchip[data-n="1"]',
+                '.pnchip[data-n="0"]', '.wzchip[data-n="1"]', '.mlchip[data-n="1"]', '.smchip[data-n="1"]'], brush:0,
+         note:'Duże elementy, mało wyboru, wolne tempo.' },
+    6: { chips:['.szchip[data-c="3"][data-r="3"]', '.mzchip[data-c="4"][data-r="3"]', '.lzchip[data-n="4"]', '.hzchip[data-n="4"]',
+                '.czchip[data-n="10"]', '.ozchip[data-c="3"][data-r="3"]', '.szcchip[data-n="4"]', '.bzchip[data-n="2"]',
+                '.pnchip[data-n="1"]', '.wzchip[data-n="2"]', '.mlchip[data-n="3"]', '.smchip[data-n="2"]'], brush:1,
+         note:'Liczenie do 10, melodie, większe labirynty.' },
+    9: { chips:['.szchip[data-c="4"][data-r="4"]', '.mzchip[data-c="5"][data-r="4"]', '.lzchip[data-n="6"]', '.hzchip[data-n="6"]',
+                '.czchip[data-n="20"]', '.ozchip[data-c="5"][data-r="5"]', '.szcchip[data-n="0"]', '.bzchip[data-n="3"]',
+                '.pnchip[data-n="2"]', '.wzchip[data-n="3"]', '.mlchip[data-n="5"]', '.smchip[data-n="3"]'], brush:2,
+         note:'Dodawanie i odejmowanie, duże labirynty, podchwytliwe zadania.' }
+  };
+  var ageChips = Array.prototype.slice.call(document.querySelectorAll('.agechip'));
+  var ageNote = document.getElementById('ageNote');
+  function pressQuietly(el){
+    var ev;
+    try { ev = new PointerEvent('pointerdown', { bubbles:true, cancelable:true }); }
+    catch(e){ ev = document.createEvent('Event'); ev.initEvent('pointerdown', true, true); }
+    el.dispatchEvent(ev);
+  }
+  function applyAge(age){
+    var P = AGE_PRESETS[age]; if (!P) return;
+    quiet = true;
+    try {
+      P.chips.forEach(function(sel){ var c = document.querySelector(sel); if (c) pressQuietly(c); });
+      setBrush(P.brush);
+    } finally { quiet = false; }
+    try { localStorage.setItem('sk_age', String(age)); } catch(e){}
+    markAge(age);
+    ageNote.textContent = '✔ Ustawione dla ' + age + '-latka. ' + P.note;
+  }
+  function markAge(age){ ageChips.forEach(function(c){ c.classList.toggle('sel', c.getAttribute('data-age') === String(age)); }); }
+  ageChips.forEach(function(chip){
+    chip.addEventListener('click', function(e){
+      e.preventDefault();
+      if (current !== 'hub' || Date.now() - hubShownAt < 450) return;
+      applyAge(parseInt(chip.getAttribute('data-age'), 10)); ctx(); sndChip();
+    });
+  });
+  try { var _age = localStorage.getItem('sk_age'); if (_age) markAge(_age); } catch(e){}
+
+  // read-only peek for the Playwright smoke test (only with #test in the URL)
+  if (location.hash === '#test') window.__gierki = { maze: function(){ return maze; } };
+
   var _lay = 'list'; try { _lay = localStorage.getItem('sk_layout') || 'list'; } catch(e){}
   applyLayout(_lay === 'grid');
   // a reload mid-game keeps the old "game" history entry; start clean on the hub
