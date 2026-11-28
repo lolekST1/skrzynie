@@ -112,12 +112,16 @@ After every edit:
    Claude Code web sessions). Dispatch raw `PointerEvent('pointerdown')` — regular
    `page.click()` times out because animated elements (chest idle-bob) never settle.
    Key flows to check:
-   - **Hub**: `#hub` is shown on load; each card opens its game; each 🏠 (`.homeBtn`) returns
-     to the hub (there are multiple `.homeBtn`s — scope to the game screen).
+   - **Hub**: `#hub` is shown on load; each card opens its game on **`click`** (dispatch
+     `el.click()`; a bare `pointerdown` must NOT open — that's the scroll-safety rule); each 🏠
+     (`.homeBtn`, pointerdown) returns to the hub (multiple `.homeBtn`s — scope to the game
+     screen). Cards ignore clicks for 450 ms after returning to the hub (ghost-click guard), so
+     wait ≥ 600 ms between 🏠 and the next card. Browser **back** also returns to the hub.
    - **Skrzynie**: picker requires ≥1 phoneme, 3 taps open the chest, `#pWord` shows only words
      matching the selected phonemes+positions, rapid mashing (10 fast taps) opens exactly once
      and never freezes, tap after the 800 ms grace advances to the next chest.
-   - **Puzzle**: size chips give 4 / 6 / 9 `.pzCell`s; tapping two cells swaps them; a solved
+   - **Puzzle**: size chips give 4 / 6 / 9 `.pzCell`s; tapping two cells swaps them (so does a
+     drag: `pointerdown` on one, `pointerup` on `#pzBoard` over another); a solved
      board gets `#pzBoard.solved` and shows `#pzBravo`. (A test can read each cell's
      `translate(...)` to recover the current order and solve blind.)
    - **Zdrapka**: heavily dragging `pointermove` across `#scCanvas` reveals the picture
@@ -145,7 +149,8 @@ After every edit:
    - **Kolory**: `.szcchip` gives 2 / 3 / 4 `.sortBasket`s; the correct basket is the one whose
      colour matches `#sortItem` (tap-with-delay since a wrong tap briefly locks input) → `.right`
      + `#sortBravo`.
-   - **Labirynt**: `#mazeCanvas` is sized; a finely-interpolated `pointermove` drag from 🐭 down
+   - **Labirynt**: `#mazeCanvas` is sized; a touch far from 🐭 must not draw (no cheating from
+     the cheese); a finely-interpolated `pointermove` drag from 🐭 down
      through the bottom gap, across, up through the top gap, to 🧀 shows `#mazeBravo` (a test can
      try both gap orientations since `maze.flip` is random).
    - **Światła**: `#simonPads .simPad` has 4 pads; watch the `.lit` flash order (record via
@@ -222,8 +227,8 @@ After every edit:
   the word's duration (a running WebAudio context otherwise starves speech — the utterance never
   even fires `onstart`). `ctx()` recreates the context afterwards. Some iPads still never start
   speech (Safari limitation) — `speechWorks` (tri-state, persisted as `sk_tts`) detects this via
-  `onstart`/timeout and drives the visible word fallback. The 🔔/🗣️ **sound self-test** in the
-  hub footer lets a parent tell mute-vs-no-voice-vs-engine-dead apart. (Also: Control-Center
+  `onstart`/timeout and drives the visible word fallback. The old 🔔/🗣️ sound self-test in the
+  hub footer was removed (c96c3c2) — don't re-add it. (Also: Control-Center
   **mute** silences audio; the Polish "Zosia" voice may need downloading in iOS Settings.)
 - Selections persist in `localStorage`: `sk_gloski` (phonemes), `sk_pozycje` (positions),
   `sk_puzzle` (puzzle grid size), `sk_memory` (memory grid size), `sk_listen` (choice count),
@@ -238,7 +243,8 @@ After every edit:
   after every spoken word), fixing "first sounds silent until volume-up". `primeSpeech()` nudges
   speech (`resume()` + a short `speakUnblocked('ok', 1200)`) on gestures, retried/throttled/capped
   until `speechWorks===true`, so a flaky engine gets several chances without muting game sound.
-- Input model: taps count on `pointerdown` with **no cooldown** (a 3-year-old mashes); only
+- Input model: in-game taps count on `pointerdown` with **no cooldown** (a 3-year-old mashes) —
+  except the scrollable hub cards and picker chips, which use `click`; only
   post-win screens have a grace period (chest 800 ms; puzzle/scratch 600 ms) so mashing can't
   skip the reward, plus a 350 ms `transitioning` guard during chest theme swap. Don't
   reintroduce per-tap cooldowns — that caused the game to "freeze" under fast tapping.
@@ -246,6 +252,28 @@ After every edit:
   Web Audio sounds (no audio files), `navigator.vibrate`. Shared helpers (`say`, `tone`,
   `celebrate`, `spawnConfetti`, `flash`, `buzz`) live once and are used by all games.
 - All UI text is Polish and lives directly in the markup/JS strings.
+- **Phoneme correctness**: `findMatch()` skips letters that belong to a different sound
+  (`badAt()`: s in sz/si, z in sz/cz/rz/dz/zi, c in cz/ch/ci, d in dz/dż/dź, r in rz), and
+  bank words with no genuine occurrence are filtered out at startup. When adding words, make
+  sure the phoneme is really pronounced (e.g. not "kasza" for S, "zima" for Z, "pizza" for Z).
+- **Navigation**: `show(game)` pushes a history entry, so Android back / iOS edge-swipe returns
+  to the hub (`popstate` → `leaveToHub()`); `goHome()` pops it. Esc also goes home.
+- **Delayed speech** goes through `sayLater(word, ms)`, which only speaks if the player is still
+  on the same screen. `speakUnblocked()` tokens each utterance (`speakSeq`) so cancelling the
+  previous word can't un-mute game sounds early; the safety un-mute is 1.5 s until the engine
+  is known to work (6–8 s after).
+- **Layout**: board games size from their flex area's real box (`areaRoom()`, areas have
+  `min-height:0`), not a fixed fraction of the window. All difficulty-chip rows share the
+  `.sizes` class (style `.sizes > button` — never per-game chip classes). A
+  `(orientation: landscape) and (max-height:560px)` media query compacts phones held sideways
+  (chips move to the top-right corner, sizes switch to `vh`).
+- **Multi-touch**: PIANINO and MALOWANIE track fingers per `pointerId` (chords, two-hand
+  painting). Pinch-zoom (`gesturestart`, 2-finger `touchmove`) and the long-press context menu
+  are blocked globally.
+- **Forgiving input**: BĄBELKI accepts a tap up to ~28 px outside a bubble; PARY takes a new tap
+  ~450 ms into a wrong pair (closes it at once) instead of ignoring it; LABIRYNT lets the child
+  lift the finger and continue from where 🐭 stopped (a wall sends 🐭 home); ZDRAPKA advances on
+  a tap anywhere in `#scArea`; PUZZLE sparkles when a piece lands home.
 
 ## History
 

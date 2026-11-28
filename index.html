@@ -4,9 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#4fc3f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gierki">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AA%3C/text%3E%3C/svg%3E">
 <title>Gierki — mini gry dla malucha</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   html, body { height:100%; overflow:hidden; touch-action:manipulation; }
   body {
     font-family: "Baloo 2", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
@@ -35,8 +40,9 @@
   .topbtn.left { left:14px; }
   .topbtn.right{ right:14px; }
   .topbtn:active { transform: translateY(2px); }
-  /* chest has two stacked left buttons */
-  #pickBtn { top: max(64px, env(safe-area-inset-top, 0px) + 58px); }
+  /* chest: the phoneme button sits in the top row next to 🏠 (stacked below it,
+     it overlapped the chest title on phones) */
+  #pickBtn { left:84px; font-size:17px; padding:9px 14px; }
 
   /* ── shared title / counter / hint / bravo ── */
   .gtitle {
@@ -211,7 +217,7 @@
   @keyframes ambfloat { 0%,100% { transform: translateY(0) scale(1); opacity:0.5; } 50% { transform: translateY(-24px) scale(1.25); opacity:1; } }
 
   /* ══════════════ PUZZLE GAME ══════════════ */
-  #pzArea { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; width:100%; }
+  #pzArea { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; width:100%; }
   #pzTargetWrap { display:flex; align-items:center; gap:12px; }
   #pzTarget {
     width: clamp(48px, 14vw, 72px); height: clamp(48px, 14vw, 72px);
@@ -221,7 +227,7 @@
   }
   #pzTargetLabel { color:#fff; font-size: clamp(14px, 3.8vw, 18px); font-weight:700; text-shadow:0 2px 0 rgba(0,0,0,0.12); }
   #pzBoard {
-    display:grid; gap:5px; padding:6px;
+    display:grid; touch-action:none; gap:5px; padding:6px;
     background:rgba(0,0,0,0.14); border-radius:18px;
     box-shadow: 0 12px 26px rgba(0,0,0,0.22);
     transition: gap 0.35s, padding 0.35s, transform 0.35s;
@@ -238,22 +244,23 @@
   #pzBoard.solved .pzCell { border-radius:0; background:transparent; }
   #pzBoard.solved .pzCell:first-child { border-top-left-radius:16px; }
   @keyframes solvepop { 40% { transform: scale(1.08); } }
-  #pzSizes { display:flex; gap:12px; margin-bottom: max(3.5vh, env(safe-area-inset-bottom, 0px) + 2vh); }
-  .szchip, .mzchip, .lzchip, .hzchip {
+  /* difficulty chip rows (every game uses .sizes, so no chip class goes unstyled) */
+  .sizes { display:flex; gap:12px; justify-content:center; margin-bottom: max(3vh, env(safe-area-inset-bottom, 0px) + 1.5vh); }
+  .sizes > button {
     border:none; border-radius:18px; padding:12px 20px;
     background: rgba(255,255,255,0.22); color:#fff;
     font-family:inherit; font-size: clamp(18px, 5vw, 26px); font-weight:800;
     text-shadow: 0 2px 0 rgba(0,0,0,0.15); cursor:pointer;
     box-shadow: inset 0 -4px 0 rgba(0,0,0,0.12); transition: transform 0.12s;
   }
-  .szchip.sel, .mzchip.sel, .lzchip.sel, .hzchip.sel {
+  .sizes > button.sel {
     background:#fff; color:#3f51b5; text-shadow:none;
     box-shadow: 0 6px 0 rgba(0,0,0,0.18);
   }
-  .szchip:active, .mzchip:active, .lzchip:active, .hzchip:active { transform: translateY(2px); }
+  .sizes > button:active { transform: translateY(2px); }
 
   /* ══════════════ SCRATCH GAME ══════════════ */
-  #scArea { flex:1; display:flex; align-items:center; justify-content:center; width:100%; }
+  #scArea { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; width:100%; }
   #scCard {
     position:relative; border-radius:26px; overflow:hidden;
     box-shadow: 0 14px 30px rgba(0,0,0,0.28);
@@ -346,7 +353,7 @@
 
 
   /* ══════════════ PARY (memory) ══════════════ */
-  #memArea { flex:1; display:flex; align-items:center; justify-content:center; width:100%; }
+  #memArea { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; width:100%; }
   #memBoard {
     display:grid; gap:8px; padding:8px;
     background:rgba(0,0,0,0.12); border-radius:20px;
@@ -372,7 +379,6 @@
   .memCard.matched .memFace { background:#fff9c4; }
   .memCard.matched { animation: memmatch 0.5s cubic-bezier(.2,1.8,.4,1); }
   @keyframes memmatch { 50% { transform: scale(1.12); } }
-  #memSizes, #lisSizes { display:flex; gap:12px; margin-bottom: max(3.5vh, env(safe-area-inset-bottom, 0px) + 2vh); }
 
   /* ══════════════ CO SŁYSZYSZ? (listen) ══════════════ */
   #lisArea { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3vh; width:100%; padding:0 12px; }
@@ -462,7 +468,6 @@
   .shTile.right { animation: rightpop 0.55s cubic-bezier(.2,1.8,.4,1); }
   .shTile.dim { opacity:0.35; }
   #shadowGame .hint { margin-bottom: 1.5vh; }
-  #shSizes { display:flex; gap:12px; margin-bottom: max(2vh, env(safe-area-inset-bottom, 0px) + 1vh); }
 
   /* ══════════════ PIANINO (piano) ══════════════ */
   #pianoArea { flex:1; display:flex; align-items:stretch; justify-content:center; width:100%; padding: 2vh 10px; }
@@ -481,7 +486,7 @@
   .pKey.down { transform: translateY(8px) scale(0.98); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2); filter:brightness(1.12); }
 
   /* ══════════════ MALOWANIE (finger paint) ══════════════ */
-  #paintArea { flex:1; width:100%; display:flex; align-items:stretch; justify-content:center; padding: 1.5vh 10px 0; }
+  #paintArea { flex:1; min-height:0; width:100%; display:flex; align-items:stretch; justify-content:center; padding: 1.5vh 10px 0; }
   #paintCanvas {
     width:100%; height:100%; border-radius:22px; touch-action:none; cursor:crosshair;
     background:#fff; box-shadow: 0 12px 26px rgba(0,0,0,0.24);
@@ -577,10 +582,9 @@
   .cntBtn:active { transform: translateY(4px); }
   .cntBtn.wrong { animation: wrongshake 0.4s; }
   .cntBtn.right { animation: rightpop 0.55s cubic-bezier(.2,1.8,.4,1); background:#fff9c4; }
-  #countSizes { display:flex; gap:12px; margin-bottom: max(3vh, env(safe-area-inset-bottom, 0px) + 1.5vh); }
 
   /* ══════════════ CO NIE PASUJE? (odd one out) ══════════════ */
-  #oddArea { flex:1; display:flex; align-items:center; justify-content:center; width:100%; }
+  #oddArea { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; width:100%; }
   #oddBoard {
     display:grid; gap: clamp(8px, 2.4vw, 14px); padding:8px;
     background:rgba(0,0,0,0.12); border-radius:20px; box-shadow: 0 12px 26px rgba(0,0,0,0.22);
@@ -594,7 +598,6 @@
   .oddCell.wrong { animation: wrongshake 0.4s; }
   .oddCell.right { animation: rightpop 0.55s cubic-bezier(.2,1.8,.4,1); background:#fff9c4; }
   .oddCell.dim { opacity:0.4; }
-  #oddSizes { display:flex; gap:12px; margin-bottom: max(3vh, env(safe-area-inset-bottom, 0px) + 1.5vh); }
 
   /* ══════════════ KOLORY (color sort) ══════════════ */
   #sortArea { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: clamp(16px, 4vh, 40px); width:100%; padding:0 12px; }
@@ -618,10 +621,9 @@
   .sortBasket:active { transform: translateY(3px); }
   .sortBasket.wrong { animation: wrongshake 0.4s; }
   .sortBasket.right { animation: rightpop 0.55s cubic-bezier(.2,1.8,.4,1); }
-  #sortSizes { display:flex; gap:12px; margin-bottom: max(3vh, env(safe-area-inset-bottom, 0px) + 1.5vh); }
 
   /* ══════════════ LABIRYNT (trace to goal) ══════════════ */
-  #mazeArea { flex:1; width:100%; position:relative; display:flex; align-items:center; justify-content:center; padding: 1.5vh 10px; }
+  #mazeArea { flex:1; min-height:0; width:100%; position:relative; display:flex; align-items:center; justify-content:center; padding: 1.5vh 10px; }
   #mazeCanvas {
     width:100%; height:100%; border-radius:22px; touch-action:none; cursor:crosshair;
     background: linear-gradient(160deg, #e8f5e9, #c8e6c9);
@@ -633,6 +635,8 @@
     transform: translate(-50%, -50%);
   }
   #mazeGoal.pulse { animation: hintpulse 1.2s ease-in-out infinite; }
+  #mazeStart { transition: transform 0.12s; }
+  #mazeStart.nudge { animation: wrongshake 0.4s; }
 
   /* ══════════════ ŚWIATŁA (simon) ══════════════ */
   #simonArea { flex:1; display:flex; align-items:center; justify-content:center; width:100%; }
@@ -648,6 +652,39 @@
   .simPad.lit { opacity:1; transform: scale(1.04); filter: brightness(1.25); }
   #simonPads.wait .simPad:active { transform: scale(0.97); }
 
+  /* ══════════════ short landscape screens (phones turned sideways) ══════════════
+     Everything was sized for portrait and spilled off the bottom. Shrink titles,
+     move the difficulty chips into the top-right corner and size by height. */
+  @media (orientation: landscape) and (max-height: 560px){
+    .gtitle, #hub .gtitle, #shadowGame .gtitle { margin-top: max(10px, env(safe-area-inset-top, 0px) + 6px); font-size: clamp(20px, 7vh, 32px); }
+    .hint, #shadowGame .hint { font-size: clamp(14px, 4.6vh, 20px); margin-bottom: max(6px, env(safe-area-inset-bottom, 0px) + 4px); }
+    .sizes { position:absolute; top: max(12px, env(safe-area-inset-top, 0px) + 6px); right:14px; margin:0; gap:8px; z-index:8; }
+    .sizes > button { padding:7px 12px; font-size:16px; border-radius:14px; }
+    .bravo { top:16%; font-size: clamp(30px, 12vh, 56px); }
+    #chestBtn { width: min(60vw, 50vh, 380px); }
+    .dot { width: clamp(38px, 12vh, 84px); height: clamp(38px, 12vh, 84px); }
+    #dots { margin-bottom:4px; }
+    #lisArea { gap: 2vh; }
+    #lisSpeakBtn { padding:8px 26px; font-size: clamp(18px, 5.5vh, 28px); }
+    .lisTile { width: 40vh; height: 40vh; font-size: 26vh; border-radius:20px; }
+    #shArea { flex-direction:row; gap: 5vw; }
+    #shTarget { font-size: 30vh; }
+    .shTile { width: 27vh; height: 27vh; font-size: 17vh; }
+    #shChoices { width:auto; max-width:60vw; }
+    #countArea { gap: 3vh; }
+    #countItems { min-height: 0; padding: 2vh 12px; }
+    #countItems span { font-size: 16vh; }
+    .cntBtn { width: 17vh; height: 17vh; font-size: 10vh; border-radius:14px; }
+    #sortItemWrap { min-height:0; }
+    #sortItem { font-size: 28vh; }
+    .sortBasket { width: 24vh; height: 20vh; }
+    #whackGrid { grid-template-columns: repeat(6, 1fr); width: min(94vw, 150vh); }
+    .wmMole { font-size: 17vh; }
+    #simonPads { width: min(86vw, 380px, 62vh); }
+    .pKey { padding-bottom: 2vh; }
+    #paintTools { padding: 1vh 10px; }
+    .swatch { width: clamp(34px, 11vh, 54px); height: clamp(34px, 11vh, 54px); }
+  }
 </style>
 </head>
 <body>
@@ -782,7 +819,7 @@
     </div>
     <div id="pzBravo" class="bravo">BRAWO! 🎉</div>
     <div id="pzHint" class="hint">Stukaj dwa kawałki, by je zamienić!</div>
-    <div id="pzSizes">
+    <div id="pzSizes" class="sizes">
       <button class="szchip" data-c="2" data-r="2">2×2</button>
       <button class="szchip" data-c="3" data-r="2">3×2</button>
       <button class="szchip" data-c="3" data-r="3">3×3</button>
@@ -813,7 +850,7 @@
     <div id="memArea"><div id="memBoard"></div></div>
     <div id="memBravo" class="bravo">BRAWO! 🎉</div>
     <div id="memHint" class="hint">Znajdź dwa takie same obrazki!</div>
-    <div id="memSizes">
+    <div id="memSizes" class="sizes">
       <button class="mzchip" data-c="2" data-r="2">2×2</button>
       <button class="mzchip" data-c="3" data-r="2">3×2</button>
       <button class="mzchip" data-c="4" data-r="3">4×3</button>
@@ -831,7 +868,7 @@
     </div>
     <div id="lisBravo" class="bravo">BRAWO! 🎉</div>
     <div id="lisHint" class="hint">Posłuchaj i wskaż właściwy obrazek!</div>
-    <div id="lisSizes">
+    <div id="lisSizes" class="sizes">
       <button class="lzchip" data-n="2">🙂 2</button>
       <button class="lzchip" data-n="3">😃 3</button>
       <button class="lzchip" data-n="4">🤩 4</button>
@@ -858,7 +895,7 @@
     </div>
     <div id="shBravo" class="bravo">BRAWO! 🎉</div>
     <div id="shHint" class="hint">Który obrazek pasuje do cienia?</div>
-    <div id="shSizes">
+    <div id="shSizes" class="sizes">
       <button class="hzchip" data-n="2">🙂 2</button>
       <button class="hzchip" data-n="3">😃 3</button>
       <button class="hzchip" data-n="4">🤩 4</button>
@@ -900,7 +937,7 @@
     </div>
     <div id="countBravo" class="bravo">BRAWO! 🎉</div>
     <div id="countHint" class="hint">Ile jest obrazków? Wskaż cyfrę!</div>
-    <div id="countSizes">
+    <div id="countSizes" class="sizes">
       <button class="czchip" data-n="3">do 3</button>
       <button class="czchip" data-n="5">do 5</button>
     </div>
@@ -913,7 +950,7 @@
     <div id="oddArea"><div id="oddBoard"></div></div>
     <div id="oddBravo" class="bravo">BRAWO! 🎉</div>
     <div id="oddHint" class="hint">Znajdź obrazek, który jest inny!</div>
-    <div id="oddSizes">
+    <div id="oddSizes" class="sizes">
       <button class="ozchip" data-c="2" data-r="2">2×2</button>
       <button class="ozchip" data-c="3" data-r="2">3×2</button>
       <button class="ozchip" data-c="3" data-r="3">3×3</button>
@@ -930,7 +967,7 @@
     </div>
     <div id="sortBravo" class="bravo">BRAWO! 🎉</div>
     <div id="sortHint" class="hint">Do którego koszyka pasuje kolor?</div>
-    <div id="sortSizes">
+    <div id="sortSizes" class="sizes">
       <button class="szcchip" data-n="2">🙂 2</button>
       <button class="szcchip" data-n="3">😃 3</button>
       <button class="szcchip" data-n="4">🤩 4</button>
@@ -1019,20 +1056,20 @@
   ],
   'S':  [
     ['sowa','🦉'],['słoń','🐘'],['ser','🧀'],['sok','🧃'],['samolot','✈️'],['sanki','🛷'],['słońce','☀️'],['ananas','🍍'],['masło','🧈'],['autobus','🚌'],
-    ['sarna','🦌'],['sałata','🥬'],['sernik','🍰'],['skarpeta','🧦'],['stół','🪑'],['statek','🚢'],['skała','🪨'],['sikorka','🐦'],
-    ['piesek','🐶'],['kasza','🥣'],['wiosna','🌷'],['piosenka','🎵'],['basen','🏊'],['deska','🛹'],['maska','🎭'],['wąsy','👨'],['wstążka','🎀'],
+    ['sarna','🦌'],['sałata','🥬'],['sernik','🍰'],['skarpeta','🧦'],['stół','🪑'],['statek','🚢'],['skała','🪨'],
+    ['piesek','🐶'],['wiosna','🌷'],['piosenka','🎵'],['basen','🏊'],['deska','🛹'],['maska','🎭'],['wąsy','👨'],['wstążka','🎀'],
     ['nos','👃'],['las','🌲'],['pas','➰'],['kompas','🧭'],['kokos','🥥'],['atlas','📖']
   ],
   'Z':  [
     ['zebra','🦓'],['zamek','🏰'],['zegar','⏰'],['zając','🐰'],['koza','🐐'],['gwiazdka','⭐'],['arbuz','🍉'],['wazon','🏺'],
-    ['zupa','🍲'],['zoo','🦁'],['ziemniak','🥔'],['zima','❄️'],['zabawka','🧸'],['zamrażarka','🧊'],['ziarno','🌾'],['zdjęcie','📷'],
-    ['muzyka','🎵'],['gniazdo','🪺'],['jezioro','🏞️'],['obraz','🖼️'],['pizza','🍕'],['bazylia','🌿'],['kozioł','🐐'],
+    ['zupa','🍲'],['zoo','🦁'],['zabawka','🧸'],['zamrażarka','🧊'],['zdjęcie','📷'],
+    ['muzyka','🎵'],['gniazdo','🪺'],['obraz','🖼️'],['bazylia','🌿'],
     ['brzoza','🌳'],['mróz','❄️'],['wóz','🚗'],['nawóz','🌱']
   ],
   'C':  [
     ['cebula','🧅'],['cytryna','🍋'],['cukierek','🍬'],['owca','🐑'],['plecak','🎒'],['pajac','🤡'],['serce','❤️'],['noc','🌙'],
-    ['cukier','🍬'],['cyrk','🎪'],['cegła','🧱'],['centrum','🏙️'],['cyklista','🚴'],['cień','👤'],['córka','👧'],
-    ['ulica','🛣️'],['koc','🛌'],['piec','🔥'],['palec','☝️'],['tablica','📋'],['zajączek','🐰'],['babcia','👵'],
+    ['cukier','🍬'],['cyrk','🎪'],['cegła','🧱'],['centrum','🏙️'],['cyklista','🚴'],['córka','👧'],
+    ['ulica','🛣️'],['koc','🛌'],['piec','🔥'],['palec','☝️'],['tablica','📋'],
     ['koniec','🔚'],['wieniec','🌿'],['ojciec','👨']
   ],
   'R':  [
@@ -1083,9 +1120,9 @@
   ],
   'D':  [
     ['dom','🏠'],['dinozaur','🦖'],['delfin','🐬'],['dynia','🎃'],['woda','💧'],['drabina','🪜'],['duch','👻'],
-    ['dywan','🧶'],['deska','🛹'],['dzik','🐗'],['domek','🏠'],['deszcz','🌧️'],['dziadek','👴'],
-    ['bandaż','🩹'],['budzik','⏰'],['sadzawka','🐸'],['modelina','🖍️'],
-    ['zdjęcie','📷'],['śledź','🐟'],['sad','🍎'],['zjazd','🛝'],['ogród','🌻'],['pojazd','🚗'],['obiad','🍽️']
+    ['dywan','🧶'],['deska','🛹'],['domek','🏠'],['deszcz','🌧️'],['dziadek','👴'],
+    ['bandaż','🩹'],['modelina','🖍️'],
+    ['zdjęcie','📷'],['sad','🍎'],['zjazd','🛝'],['ogród','🌻'],['pojazd','🚗'],['obiad','🍽️']
   ],
   'F':  [
     ['foka','🦭'],['flaga','🚩'],['farby','🎨'],['fotel','🛋️'],['fontanna','⛲'],['frytki','🍟'],['telefon','📱'],['elf','🧝'],
@@ -1211,11 +1248,19 @@
   // has grabbed the audio session keeps speech synthesis silent (it never even
   // starts — no onstart/onerror). Suspending isn't always enough, so we CLOSE
   // the context for the duration of the word; ctx() lazily recreates it after.
+  var speakSeq = 0, speakSafety = 0;
   function speakUnblocked(u, safetyMs){
-    var restored = false;
-    function restore(){ if (restored) return; restored = true; ttsActive = false; }
+    // each utterance gets a token: cancelling the previous word fires its
+    // onerror('interrupted'), which must NOT un-mute game sound for the new one
+    var my = ++speakSeq;
+    function restore(){ if (my !== speakSeq) return; clearTimeout(speakSafety); ttsActive = false; }
     var origStart = u.onstart, origEnd = u.onend, origErr = u.onerror;
-    u.onstart = function(ev){ setSpeechWorks(true); if (origStart) origStart.call(u, ev); };
+    u.onstart = function(ev){
+      setSpeechWorks(true);
+      // it really speaks: allow the whole word before the safety un-mute
+      if (my === speakSeq){ clearTimeout(speakSafety); speakSafety = setTimeout(restore, 8000); }
+      if (origStart) origStart.call(u, ev);
+    };
     u.onend = function(ev){ restore(); if (origEnd) origEnd.call(u, ev); };
     u.onerror = function(ev){ restore(); if (origErr) origErr.call(u, ev); };
     ttsActive = true;
@@ -1223,7 +1268,10 @@
     try { speechSynthesis.cancel(); } catch(e){}
     try { speechSynthesis.speak(u); speechSynthesis.resume(); } catch(e){}
     setTimeout(function(){ try { speechSynthesis.resume(); } catch(e){} }, 90);
-    setTimeout(restore, safetyMs || 6000); // safety: never leave game sound muted
+    // safety: never leave game sound muted. Until the engine is known to work keep
+    // it short, so a silent/broken engine doesn't mute every game for 6 s per word.
+    clearTimeout(speakSafety);
+    speakSafety = setTimeout(restore, safetyMs || (speechWorks === true ? 6000 : 1500));
   }
   // Prime speech inside a user gesture. iOS often needs several nudges before the
   // engine wakes (and voices load late), and the first prime can silently fail —
@@ -1242,6 +1290,16 @@
   function say(word){
     try { if (window.speechSynthesis) speakUnblocked(makeUtter(word)); } catch(e){}
   }
+  // speak after a delay, but only if the player is still on that game's screen
+  // (otherwise leaving via 🏠 right after a win made the menu talk)
+  function sayLater(word, ms){
+    var scr = current;
+    setTimeout(function(){ if (current === scr) say(word); }, ms);
+  }
+  // stop talking when the app goes to the background / screen locks
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden){ try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e){} }
+  });
   // Detect whether TTS works: called on entering CO SŁYSZYSZ?. If nothing
   // starts, newListen()'s timer flips speechWorks=false and shows the word.
 
@@ -1366,12 +1424,17 @@
     maze: document.getElementById('mazeGame'),
     simon: document.getElementById('simonGame')
   };
-  var current = 'hub';
+  var current = 'hub', hubShownAt = 0;
   function show(name){
     for (var k in screens){ screens[k].classList.toggle('on', k === name); }
+    if (name === 'hub' && current !== 'hub') hubShownAt = Date.now();
     current = name;
+    if (name === 'hub') return;
+    // give every game a history entry: the Android back button / iOS edge-swipe
+    // then returns to the menu instead of leaving the page mid-game
+    try { if (!(history.state && history.state.game)) history.pushState({ game:1 }, ''); } catch(e){}
   }
-  function goHome(){
+  function leaveToHub(){
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch(e){}
     clearTimeout(openChest._t);
     // close the phoneme picker overlay too, else it stays over the hub
@@ -1380,26 +1443,44 @@
     pickerOpen = false;
     show('hub');
   }
+  function goHome(){
+    // pop our history entry (popstate then calls leaveToHub); fall back to direct
+    try { if (history.state && history.state.game) history.back(); } catch(e){}
+    leaveToHub();
+  }
+  addEventListener('popstate', function(){ if (current !== 'hub' || pickerOpen) leaveToHub(); });
+  addEventListener('keydown', function(e){ if (e.key === 'Escape' && current !== 'hub') goHome(); });
   var homeBtns = document.querySelectorAll('.homeBtn');
   for (var hb = 0; hb < homeBtns.length; hb++){
     homeBtns[hb].addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); goHome(); });
   }
 
-  document.getElementById('cardChest').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openChestGame(); });
-  document.getElementById('cardPuzzle').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openPuzzleGame(); });
-  document.getElementById('cardScratch').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openScratchGame(); });
-  document.getElementById('cardMemory').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openMemoryGame(); });
-  document.getElementById('cardListen').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openListenGame(); });
-  document.getElementById('cardBubble').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openBubbleGame(); });
-  document.getElementById('cardShadow').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openShadowGame(); });
-  document.getElementById('cardPiano').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openPianoGame(); });
-  document.getElementById('cardPaint').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openPaintGame(); });
-  document.getElementById('cardWhack').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openWhackGame(); });
-  document.getElementById('cardCount').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openCountGame(); });
-  document.getElementById('cardOdd').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openOddGame(); });
-  document.getElementById('cardSort').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openSortGame(); });
-  document.getElementById('cardMaze').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openMazeGame(); });
-  document.getElementById('cardSimon').addEventListener('pointerdown', function(e){ e.preventDefault(); ctx(); openSimonGame(); });
+  // Hub cards open on `click`, not pointerdown: the 15-card list scrolls, and
+  // pointerdown launched a game the moment a finger touched it to scroll.
+  // A short guard after returning to the hub swallows the "ghost" click a 🏠 tap
+  // can produce on whatever card now sits under the finger.
+  function hubCard(id, open){
+    document.getElementById(id).addEventListener('click', function(e){
+      e.preventDefault();
+      if (current !== 'hub' || Date.now() - hubShownAt < 450) return;
+      ctx(); open();
+    });
+  }
+  hubCard('cardChest', function(){ openChestGame(); });
+  hubCard('cardPuzzle', function(){ openPuzzleGame(); });
+  hubCard('cardScratch', function(){ openScratchGame(); });
+  hubCard('cardMemory', function(){ openMemoryGame(); });
+  hubCard('cardListen', function(){ openListenGame(); });
+  hubCard('cardBubble', function(){ openBubbleGame(); });
+  hubCard('cardShadow', function(){ openShadowGame(); });
+  hubCard('cardPiano', function(){ openPianoGame(); });
+  hubCard('cardPaint', function(){ openPaintGame(); });
+  hubCard('cardWhack', function(){ openWhackGame(); });
+  hubCard('cardCount', function(){ openCountGame(); });
+  hubCard('cardOdd', function(){ openOddGame(); });
+  hubCard('cardSort', function(){ openSortGame(); });
+  hubCard('cardMaze', function(){ openMazeGame(); });
+  hubCard('cardSimon', function(){ openSimonGame(); });
 
   // hub layout: list (default) or compact 2-column grid, persisted (sk_layout)
   var cardsEl = document.getElementById('cards');
@@ -1409,8 +1490,9 @@
     layoutToggle.textContent = grid ? '☰ Lista' : '▦ Siatka';
     try { localStorage.setItem('sk_layout', grid ? 'grid' : 'list'); } catch(e){}
   }
-  layoutToggle.addEventListener('pointerdown', function(e){
+  layoutToggle.addEventListener('click', function(e){
     e.preventDefault(); e.stopPropagation();
+    if (Date.now() - hubShownAt < 450) return;
     applyLayout(!cardsEl.classList.contains('grid'));
   });
 
@@ -1453,7 +1535,7 @@
     var b = document.createElement('button');
     b.className = 'chip' + (selected.indexOf(key) >= 0 ? ' sel' : '');
     b.textContent = key;
-    b.addEventListener('pointerdown', function(){
+    b.addEventListener('click', function(){
       var i = selected.indexOf(key);
       if (i >= 0) { selected.splice(i, 1); b.classList.remove('sel'); }
       else { selected.push(key); b.classList.add('sel'); sndChip(); }
@@ -1467,7 +1549,7 @@
     var b = document.createElement('button');
     b.className = 'chip' + (selectedPos.indexOf(pos[0]) >= 0 ? ' sel' : '');
     b.textContent = pos[1];
-    b.addEventListener('pointerdown', function(){
+    b.addEventListener('click', function(){
       var i = selectedPos.indexOf(pos[0]);
       if (i >= 0) { selectedPos.splice(i, 1); b.classList.remove('sel'); }
       else { selectedPos.push(pos[0]); b.classList.add('sel'); sndChip(); }
@@ -1477,15 +1559,36 @@
   });
   refreshStart();
 
+  // A letter only counts as the phoneme when it isn't part of a digraph / soft
+  // syllable that is a DIFFERENT sound: s in sz/si (kasza, sikorka), z in
+  // sz/cz/rz/dz/zi (brzoza, zima), c in cz/ch/ci (cień, zajączek), d in dz/dż/dź
+  // (dzik), r in rz. Without this the bank taught e.g. "kasza" as an S word and
+  // highlighted the wrong letters.
+  function badAt(lo, idx, pat, key){
+    var nx = lo.charAt(idx + pat.length), pv = idx > 0 ? lo.charAt(idx - 1) : '';
+    switch (key){
+      case 'S': return nx === 'z' || nx === 'i';
+      case 'Z': return 'scrd'.indexOf(pv) >= 0 && pv !== '' || nx === 'i';
+      case 'C': return nx === 'z' || nx === 'h' || nx === 'i';
+      case 'D': return nx === 'z' || nx === 'ż' || nx === 'ź';
+      case 'R': return nx === 'z';
+    }
+    return false;
+  }
   function findMatch(word, key){
     var pats = MATCHERS[key] || [key.toLowerCase()];
     var lo = word.toLowerCase(), best = -1, len = 0;
     for (var i = 0; i < pats.length; i++){
       var idx = lo.indexOf(pats[i]);
+      while (idx >= 0 && badAt(lo, idx, pats[i], key)) idx = lo.indexOf(pats[i], idx + 1);
       if (idx >= 0 && (best < 0 || idx < best)) { best = idx; len = pats[i].length; }
     }
     return { idx: best, len: len };
   }
+  // drop bank words that don't really contain their phoneme (see badAt)
+  Object.keys(PHONEMES).forEach(function(k){
+    PHONEMES[k] = PHONEMES[k].filter(function(we){ return findMatch(we[0], k).idx >= 0; });
+  });
   function wordPos(word, key){
     var m = findMatch(word, key);
     if (m.idx < 0) return 'middle';
@@ -1621,7 +1724,7 @@
     prizeEl.classList.remove('show'); void prizeEl.offsetWidth; prizeEl.classList.add('show');
     bravoEl.classList.remove('show'); void bravoEl.offsetWidth; bravoEl.classList.add('show');
     hintEl.textContent = 'Powiedzcie razem: ' + prize.w.toUpperCase() + '!';
-    setTimeout(function(){ say(prize.w); }, 650);
+    sayLater(prize.w, 650);
 
     openedAt = Date.now();
     clearTimeout(openChest._t);
@@ -1690,11 +1793,21 @@
     pzLastPic = i;
     return { w: PICS[i][0], e: PICS[i][1] };
   }
+  // the room a board may use: the flex area's real box (min-height:0) minus what
+  // else lives in it, so boards fit in landscape too instead of using a fixed
+  // fraction of the window height
+  function areaRoom(area, other, fracW, capW){
+    var h = area.clientHeight, w = area.clientWidth || innerWidth;
+    if (other) h -= other.offsetHeight + 14;
+    if (!h || h < 60) h = innerHeight * 0.5;
+    return { w: Math.min(w * fracW, capW), h: h * 0.96 };
+  }
+  var pzArea = document.getElementById('pzArea');
   function pzLayout(){
-    var maxW = Math.min(innerWidth * 0.9, 460);
-    var maxH = innerHeight * 0.52;
+    var room = areaRoom(pzArea, document.getElementById('pzTargetWrap'), 0.92, 460);
+    var maxW = room.w, maxH = room.h;
     var cell = Math.min(maxW / pz.cols, maxH / pz.rows);
-    cell = Math.max(56, Math.floor(cell));
+    cell = Math.max(48, Math.floor(cell));
     pz.cell = cell;
     pz.boardW = cell * pz.cols;
     pz.boardH = cell * pz.rows;
@@ -1763,9 +1876,14 @@
     } else if (pz.sel === slot){
       pz.sel = -1; pzPaint();
     } else {
-      var t = pz.order[pz.sel]; pz.order[pz.sel] = pz.order[slot]; pz.order[slot] = t;
+      var a = pz.sel;
+      var t = pz.order[a]; pz.order[a] = pz.order[slot]; pz.order[slot] = t;
       pz.sel = -1; sndChip(); buzz(30); pzPaint();
-      if (isIdentity(pz.order)) pzSolve();
+      if (isIdentity(pz.order)) { pzSolve(); return; }
+      // little reward for every piece that just landed in its home slot
+      [a, slot].forEach(function(s2){
+        if (pz.order[s2] === s2){ var c = centerOf(pzBoard.children[s2]); spawnSparks(c.x, c.y, 12); tone(880, 0.12, 'triangle', 0.14, 0.05); }
+      });
     }
   }
   function pzSolve(){
@@ -1776,7 +1894,7 @@
     celebrate(c.x, c.y);
     pzBravo.classList.remove('show'); void pzBravo.offsetWidth; pzBravo.classList.add('show');
     pzHint.textContent = 'BRAWO! To ' + pz.pic.w.toUpperCase() + '! Stuknij, by grać dalej.';
-    setTimeout(function(){ say(pz.pic.w); }, 350);
+    sayLater(pz.pic.w, 350);
   }
 
   pzBoard.addEventListener('pointerdown', function(e){
@@ -1788,8 +1906,24 @@
     }
     var cell = e.target.closest('.pzCell');
     if (!cell) return;
-    pzTapSlot(parseInt(cell.getAttribute('data-slot'), 10));
+    var slot = parseInt(cell.getAttribute('data-slot'), 10);
+    // drag support: remember where the finger went down; if it is released over
+    // another piece, swap them (tap-tap still works as before)
+    pzDrag = (pz.sel < 0) ? slot : -1;
+    try { pzBoard.setPointerCapture(e.pointerId); } catch(err){}
+    pzTapSlot(slot);
   });
+  var pzDrag = -1;
+  pzBoard.addEventListener('pointerup', function(e){
+    var from = pzDrag; pzDrag = -1;
+    if (from < 0 || pz.solved || pz.sel !== from) return;
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    var cell = el && el.closest ? el.closest('.pzCell') : null;
+    if (!cell || !pzBoard.contains(cell)) return;
+    var to = parseInt(cell.getAttribute('data-slot'), 10);
+    if (to !== from) pzTapSlot(to);
+  });
+  pzBoard.addEventListener('pointercancel', function(){ pzDrag = -1; });
 
   function openPuzzleGame(){
     show('puzzle');
@@ -1841,9 +1975,17 @@
     scctx.font = (34*dpr) + 'px sans-serif';
     scctx.fillText('✨🪙✨', w/2, h/2 + 40*dpr);
   }
-  function scSetup(){
-    var size = Math.min(innerWidth * 0.82, innerHeight * 0.5, 360);
-    size = Math.floor(size);
+  var scArea = document.getElementById('scArea');
+  function scSetup(keep){
+    var room = areaRoom(scArea, null, 0.86, 380);
+    var size = Math.floor(Math.max(150, Math.min(room.w, room.h)));
+    if (keep && size === sc.size && scCanvas.width) return;
+    // on rotate/resize keep what was already scratched (scale the foil over)
+    var snap = null;
+    if (keep && scCanvas.width){
+      snap = document.createElement('canvas'); snap.width = scCanvas.width; snap.height = scCanvas.height;
+      snap.getContext('2d').drawImage(scCanvas, 0, 0);
+    }
     sc.size = size;
     scCard.style.width = size + 'px';
     scCard.style.height = size + 'px';
@@ -1853,7 +1995,11 @@
     scCanvas.height = size * dpr;
     scCanvas.style.width = size + 'px';
     scCanvas.style.height = size + 'px';
-    scDrawCover();
+    if (snap){
+      scctx.setTransform(1, 0, 0, 1, 0, 0); scctx.globalCompositeOperation = 'source-over';
+      scctx.clearRect(0, 0, scCanvas.width, scCanvas.height);
+      scctx.drawImage(snap, 0, 0, snap.width, snap.height, 0, 0, scCanvas.width, scCanvas.height);
+    } else scDrawCover();
   }
   function scErase(clientX, clientY){
     var r = scCanvas.getBoundingClientRect();
@@ -1890,7 +2036,7 @@
     scCanvas.style.opacity = '1';
     scCanvas.style.pointerEvents = 'auto';
     scHint.textContent = 'Zdrapuj palcem obrazek!';
-    scSetup();
+    sc.size = 0; scSetup(false);
     void scCanvas.offsetWidth;
     scCanvas.style.transition = '';
   }
@@ -1905,7 +2051,7 @@
     celebrate(c.x, c.y);
     scBravo.classList.remove('show'); void scBravo.offsetWidth; scBravo.classList.add('show');
     scHint.textContent = 'BRAWO! To ' + sc.pic.w.toUpperCase() + '! Stuknij, by grać dalej.';
-    setTimeout(function(){ say(sc.pic.w); }, 300);
+    sayLater(sc.pic.w, 300);
   }
   function scMove(clientX, clientY){
     if (!sc.scratching || sc.done) return;
@@ -1932,7 +2078,8 @@
   }
   scCanvas.addEventListener('pointerup', function(e){ e.preventDefault(); scEnd(); });
   scCanvas.addEventListener('pointercancel', function(){ scEnd(); });
-  scCard.addEventListener('pointerdown', function(e){
+  // after the reveal, a tap anywhere around the card starts the next one
+  scArea.addEventListener('pointerdown', function(e){
     if (sc.done && Date.now() - sc.doneAt > 600){ ctx(); scReset(scPickPic()); }
   });
 
@@ -1967,11 +2114,11 @@
       chip.classList.toggle('sel', on);
     });
   }
+  var memArea = document.getElementById('memArea');
   function memLayout(){
-    var maxW = Math.min(innerWidth * 0.92, 460);
-    var maxH = innerHeight * 0.54;
-    var cell = Math.min(maxW / mem.cols, maxH / mem.rows);
-    cell = Math.max(52, Math.floor(cell));
+    var room = areaRoom(memArea, null, 0.92, 520);
+    var cell = Math.min((room.w - 16) / mem.cols - 8, (room.h - 16) / mem.rows - 8);
+    cell = Math.max(44, Math.floor(cell));
     memBoard.style.gridTemplateColumns = 'repeat(' + mem.cols + ',' + cell + 'px)';
     memBoard.style.gridTemplateRows = 'repeat(' + mem.rows + ',' + cell + 'px)';
     var faces = memBoard.querySelectorAll('.memFace, .memBack');
@@ -1984,7 +2131,7 @@
     var deck = [];
     pics.forEach(function(p, i){ deck.push({ id:i, p:p }); deck.push({ id:i, p:p }); });
     shuffle(deck);
-    mem.deck = deck; mem.up = []; mem.matched = 0; mem.lock = false; mem.solved = false;
+    mem.deck = deck; mem.up = []; mem.matched = 0; mem.lock = false; mem.solved = false; mem.wrongAt = 0;
     memBravo.classList.remove('show');
     memHint.textContent = 'Znajdź dwa takie same obrazki!';
     memBoard.innerHTML = '';
@@ -1998,6 +2145,14 @@
     sndNext();
   }
   function memFlip(slot){
+    // a toddler taps again while a wrong pair is still showing: after a short
+    // look, close the pair at once and take the new tap instead of ignoring it
+    if (mem.lock && mem.wrongAt && Date.now() - mem.wrongAt > 450){
+      clearTimeout(mem._t);
+      memBoard.children[mem.up[0]].classList.remove('up');
+      memBoard.children[mem.up[1]].classList.remove('up');
+      mem.up = []; mem.lock = false; mem.wrongAt = 0;
+    }
     if (mem.lock) return;
     var el = memBoard.children[slot];
     if (!el || el.classList.contains('up') || el.classList.contains('matched')) return;
@@ -2014,16 +2169,17 @@
           tone(660, 0.18, 'triangle', 0.2); tone(990, 0.22, 'triangle', 0.18, 0.08); buzz(40);
           var cc = centerOf(memBoard.children[b]);
           spawnSparks(cc.x, cc.y, 14); spawnConfetti(cc.x, cc.y, 20, 8);
-          say(mem.deck[a].p.w);
+          if (current === 'memory') say(mem.deck[a].p.w);
           if (mem.matched === mem.deck.length / 2) memWin();
         }, 360);
       } else {
         tone(300, 0.18, 'sine', 0.14, 0, 180); buzz(15);
+        mem.wrongAt = Date.now();
         mem._t = setTimeout(function(){
           memBoard.children[a].classList.remove('up');
           memBoard.children[b].classList.remove('up');
-          mem.up = []; mem.lock = false;
-        }, 850);
+          mem.up = []; mem.lock = false; mem.wrongAt = 0;
+        }, 1100);
       }
     }
   }
@@ -2112,7 +2268,7 @@
       var c = centerOf(tile); celebrate(c.x, c.y);
       lisBravo.classList.remove('show'); void lisBravo.offsetWidth; lisBravo.classList.add('show');
       lisHint.textContent = 'BRAWO! To ' + lis.target.w.toUpperCase() + '! Stuknij, by grać dalej.';
-      setTimeout(function(){ say(lis.target.w); }, 300);
+      sayLater(lis.target.w, 300);
     } else {
       tile.classList.remove('wrong'); void tile.offsetWidth; tile.classList.add('wrong');
       tone(280, 0.2, 'sine', 0.14, 0, 170); buzz(50);
@@ -2144,14 +2300,15 @@
     el.className = 'bubble';
     var pic = randomPics(1)[0];
     el.textContent = pic.e;
-    var x = Math.random() * Math.max(10, innerWidth - size);
+    var amp = 8 + Math.random() * 22;
+    var x = amp + Math.random() * Math.max(10, innerWidth - size - 2 * amp);
     el.style.width = el.style.height = size + 'px';
     el.style.fontSize = Math.floor(size * 0.55) + 'px';
     el.style.left = x + 'px';
     el.style.top = innerHeight + 'px';
     var col = BUB_COLORS[(Math.random() * BUB_COLORS.length) | 0];
     el.style.background = 'radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.2) 42%, ' + col + ' 100%)';
-    bubbles.push({ el:el, x:x, y:innerHeight, vy:1.0 + Math.random() * 1.4, size:size, phase:Math.random() * 6.28, amp:8 + Math.random() * 22 });
+    bubbles.push({ el:el, x:x, y:innerHeight, vy:1.0 + Math.random() * 1.4, size:size, phase:Math.random() * 6.28, amp:amp });
     bubField.appendChild(el);
   }
   function bubStep(ts){
@@ -2171,9 +2328,19 @@
   bubField.addEventListener('pointerdown', function(e){
     e.preventDefault(); ctx();
     var el = e.target.closest('.bubble');
-    if (!el) return;
     var b = null, idx = -1;
-    for (var i = 0; i < bubbles.length; i++) if (bubbles[i].el === el){ b = bubbles[i]; idx = i; break; }
+    if (el){ for (var i = 0; i < bubbles.length; i++) if (bubbles[i].el === el){ b = bubbles[i]; idx = i; break; } }
+    else {
+      // small fingers miss moving targets: accept the nearest bubble within reach
+      var best = 1e9;
+      for (var j = 0; j < bubbles.length; j++){
+        var r = bubbles[j].el.getBoundingClientRect();
+        var dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
+        var d = Math.sqrt(dx*dx + dy*dy) - r.width/2;
+        if (d < 28 && d < best){ best = d; b = bubbles[j]; idx = j; }
+      }
+      if (b) el = b.el;
+    }
     if (!b) return;
     bubbles.splice(idx, 1);
     var c = centerOf(el);
@@ -2247,7 +2414,7 @@
       var c = centerOf(tile); celebrate(c.x, c.y);
       shBravo.classList.remove('show'); void shBravo.offsetWidth; shBravo.classList.add('show');
       shHint.textContent = 'BRAWO! To ' + sh.target.w.toUpperCase() + '! Stuknij, by grać dalej.';
-      setTimeout(function(){ say(sh.target.w); }, 300);
+      sayLater(sh.target.w, 300);
     } else {
       tile.classList.remove('wrong'); void tile.offsetWidth; tile.classList.add('wrong');
       tone(280, 0.2, 'sine', 0.14, 0, 170); buzz(50);
@@ -2276,7 +2443,7 @@
   var PIANO_NOTES = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25];
   var PIANO_COLORS = ['#ef5350','#ff7043','#ffca28','#66bb6a','#26c6da','#42a5f5','#7e57c2','#ec407a'];
   var PIANO_EMOJI  = ['🐤','🐸','🐰','🐱','🐶','🐵','🐷','🦄'];
-  var pianoBuilt = false, pianoDown = false, pianoLast = null;
+  var pianoBuilt = false, pianoFingers = {}; // pointerId -> last key under that finger
   // fire a key's note + effect; sparks land at the finger (x,y), not the key centre
   function pianoNote(el, x, y){
     if (!el) return;
@@ -2304,22 +2471,25 @@
     }
     // press + slide (glissando). Touch captures the pointer to the first key, so
     // pointerover never fires for the rest — track the finger with elementFromPoint.
+    // each finger is tracked on its own, so two-hand bashing / chords work and
+    // lifting one finger doesn't stop the other one's glissando
     pianoKeys.addEventListener('pointerdown', function(e){
-      e.preventDefault(); ctx(); pianoDown = true;
+      e.preventDefault(); ctx();
       try { pianoKeys.setPointerCapture(e.pointerId); } catch(err){}
-      pianoLast = e.target.closest('.pKey');
-      pianoNote(pianoLast, e.clientX, e.clientY);
+      var k = e.target.closest('.pKey');
+      pianoFingers[e.pointerId] = k;
+      pianoNote(k, e.clientX, e.clientY);
     });
     pianoKeys.addEventListener('pointermove', function(e){
-      if (!pianoDown) return;
+      if (!(e.pointerId in pianoFingers)) return;
       var k = pianoKeyAt(e.clientX, e.clientY);
-      if (k && k !== pianoLast){ pianoLast = k; pianoNote(k, e.clientX, e.clientY); }
+      if (k && k !== pianoFingers[e.pointerId]){ pianoFingers[e.pointerId] = k; pianoNote(k, e.clientX, e.clientY); }
     });
-    var releaseP = function(){ pianoDown = false; pianoLast = null; };
+    var releaseP = function(e){ delete pianoFingers[e.pointerId]; };
     pianoKeys.addEventListener('pointerup', releaseP);
     pianoKeys.addEventListener('pointercancel', releaseP);
   }
-  function openPianoGame(){ buildPiano(); pianoDown = false; pianoLast = null; show('piano'); }
+  function openPianoGame(){ buildPiano(); pianoFingers = {}; show('piano'); }
 
   // ══════════════════════════════════════════════════════════════
   //  MALOWANIE PALCEM (finger paint on a canvas)
@@ -2394,6 +2564,7 @@
     var r = paintCanvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
+  var paintFingers = {}; // pointerId -> {x,y}: several fingers paint separate lines
   function paintStroke(x, y){
     var lw = Math.max(14, Math.min(paint.w, paint.h) * 0.055);
     pcx.strokeStyle = paint.rainbow ? ('hsl(' + (paint.hue % 360) + ',85%,55%)') : paint.color;
@@ -2410,24 +2581,29 @@
   }
   paintCanvas.addEventListener('pointerdown', function(e){
     e.preventDefault(); ctx();
+    if (!paint.w) paintSize();
     try { paintCanvas.setPointerCapture(e.pointerId); } catch(e2){}
     paint.drawing = true;
     var p = paintPos(e); paint.lx = p.x; paint.ly = p.y;
     paintStroke(p.x, p.y);
+    paintFingers[e.pointerId] = { x: paint.lx, y: paint.ly };
     tone(400 + Math.random() * 200, 0.08, 'sine', 0.06, 0, 620);
   });
   paintCanvas.addEventListener('pointermove', function(e){
-    if (!paint.drawing) return;
+    var f = paintFingers[e.pointerId];
+    if (!f) return;
     e.preventDefault();
-    var p = paintPos(e); paintStroke(p.x, p.y);
+    var p = paintPos(e);
+    paint.lx = f.x; paint.ly = f.y;
+    paintStroke(p.x, p.y);
+    f.x = p.x; f.y = p.y;
   });
-  function paintEnd(){ paint.drawing = false; }
+  function paintEnd(e){ delete paintFingers[e.pointerId]; paint.drawing = Object.keys(paintFingers).length > 0; }
   paintCanvas.addEventListener('pointerup', paintEnd);
   paintCanvas.addEventListener('pointercancel', paintEnd);
-  paintCanvas.addEventListener('pointerleave', paintEnd);
   function openPaintGame(){
     buildPaintTools();
-    paint.drawing = false;
+    paint.drawing = false; paintFingers = {};
     if (!paint.rainbow && !paintTools.querySelector('.swatch.sel')){
       var cur = paintTools.querySelector('.swatch[data-col="' + paint.color + '"]');
       if (cur) markSwatches(cur);
@@ -2519,8 +2695,9 @@
   function markCzChips(){ czChips.forEach(function(c){ c.classList.toggle('sel', parseInt(c.getAttribute('data-n'), 10) === cnt.max); }); }
   function newCount(){
     cnt.solved = false; cnt.lock = false;
-    cnt.n = 1 + ((Math.random() * cnt.max) | 0);
-    cnt.pic = randomPics(1)[0];
+    var prevN = cnt.n, prevPic = cnt.pic;
+    do { cnt.n = 1 + ((Math.random() * cnt.max) | 0); } while (cnt.n === prevN && cnt.max > 1);
+    do { cnt.pic = randomPics(1)[0]; } while (prevPic && cnt.pic.e === prevPic.e);
     countBravo.classList.remove('show');
     countHint.textContent = 'Ile jest obrazków? Wskaż cyfrę!';
     countItems.innerHTML = '';
@@ -2538,7 +2715,7 @@
       var c = centerOf(countItems); celebrate(c.x, c.y);
       countBravo.classList.remove('show'); void countBravo.offsetWidth; countBravo.classList.add('show');
       countHint.textContent = 'BRAWO! To ' + cnt.n + '! Stuknij, by grać dalej.';
-      setTimeout(function(){ say(NUM_WORDS[cnt.n]); }, 300);
+      sayLater(NUM_WORDS[cnt.n], 300);
     } else {
       btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
       tone(280, 0.2, 'sine', 0.14, 0, 170); buzz(50);
@@ -2572,8 +2749,9 @@
   });
   function markOzChips(){ ozChips.forEach(function(c){ c.classList.toggle('sel', parseInt(c.getAttribute('data-c'), 10) === odd.cols && parseInt(c.getAttribute('data-r'), 10) === odd.rows); }); }
   function oddLayout(){
-    var maxW = Math.min(innerWidth * 0.92, 460), maxH = innerHeight * 0.5;
-    var cell = Math.max(56, Math.floor(Math.min(maxW / odd.cols, maxH / odd.rows)));
+    var room = areaRoom(oddArea, null, 0.92, 480);
+    var gap = oddBoard.children.length ? parseFloat(getComputedStyle(oddBoard).columnGap) || 10 : 10;
+    var cell = Math.max(48, Math.floor(Math.min((room.w - 16) / odd.cols - gap, (room.h - 16) / odd.rows - gap)));
     oddBoard.style.gridTemplateColumns = 'repeat(' + odd.cols + ',' + cell + 'px)';
     oddBoard.style.gridTemplateRows = 'repeat(' + odd.rows + ',' + cell + 'px)';
     var cells = oddBoard.children;
@@ -2608,7 +2786,7 @@
       var c = centerOf(cell); celebrate(c.x, c.y);
       oddBravo.classList.remove('show'); void oddBravo.offsetWidth; oddBravo.classList.add('show');
       oddHint.textContent = 'BRAWO! To ' + odd.oddPic.w.toUpperCase() + '! Stuknij, by grać dalej.';
-      setTimeout(function(){ say(odd.oddPic.w); }, 300);
+      sayLater(odd.oddPic.w, 300);
     } else {
       cell.classList.remove('wrong'); void cell.offsetWidth; cell.classList.add('wrong');
       tone(280, 0.2, 'sine', 0.14, 0, 170); buzz(50);
@@ -2680,7 +2858,7 @@
       var c = centerOf(basket); celebrate(c.x, c.y);
       sortBravo.classList.remove('show'); void sortBravo.offsetWidth; sortBravo.classList.add('show');
       sortHint.textContent = 'BRAWO! Kolor ' + SORT_COLORS[sort.target].name + '! Stuknij, by grać dalej.';
-      setTimeout(function(){ say(SORT_COLORS[sort.target].name); }, 300);
+      sayLater(SORT_COLORS[sort.target].name, 300);
     } else {
       basket.classList.remove('wrong'); void basket.offsetWidth; basket.classList.add('wrong');
       tone(280, 0.2, 'sine', 0.14, 0, 170); buzz(50);
@@ -2716,10 +2894,15 @@
     maze.goal = { x:w*0.9, y:h*0.5 };
     maze.goalR = Math.max(28, w*0.09);
   }
+  function mazeMoveMouse(x, y){
+    maze.mouse = { x:x, y:y };
+    var cr = mazeCanvas.getBoundingClientRect(), ar = mazeArea.getBoundingClientRect();
+    mazeStart.style.left = (cr.left - ar.left + x) + 'px'; mazeStart.style.top = (cr.top - ar.top + y) + 'px';
+  }
   function mazePlaceMarks(){
     var cr = mazeCanvas.getBoundingClientRect(), ar = mazeArea.getBoundingClientRect();
     var ox = cr.left - ar.left, oy = cr.top - ar.top;
-    mazeStart.style.left = (ox + maze.start.x) + 'px'; mazeStart.style.top = (oy + maze.start.y) + 'px';
+    mazeMoveMouse(maze.start.x, maze.start.y);
     mazeGoal.style.left = (ox + maze.goal.x) + 'px'; mazeGoal.style.top = (oy + maze.goal.y) + 'px';
   }
   function mazeRedraw(){
@@ -2754,25 +2937,40 @@
     celebrate(cr.left + maze.goal.x, cr.top + maze.goal.y);
     mazeBravo.classList.remove('show'); void mazeBravo.offsetWidth; mazeBravo.classList.add('show');
     mazeHint.textContent = 'BRAWO! Stuknij, by grać dalej.';
-    setTimeout(function(){ say('brawo'); }, 300);
+    sayLater('brawo', 300);
   }
   mazeCanvas.addEventListener('pointerdown', function(e){
     e.preventDefault(); ctx();
     if (maze.done){ if (Date.now() - maze.doneAt > 600) newMaze(); return; }
     var p = mazePos(e);
-    if (mazeHitsWall(p.x, p.y)) return;
+    // the trip has to start at the mouse — touching down next to the cheese used
+    // to "win" without going through the maze. Elsewhere: wiggle the mouse as a hint.
+    var m = maze.mouse || maze.start;
+    var dx0 = p.x - m.x, dy0 = p.y - m.y, reach = maze.goalR * 1.6;
+    if (dx0*dx0 + dy0*dy0 > reach*reach || mazeHitsWall(p.x, p.y)){
+      mazeStart.classList.remove('nudge'); void mazeStart.offsetWidth; mazeStart.classList.add('nudge');
+      tone(500, 0.08, 'sine', 0.08); return;
+    }
     try { mazeCanvas.setPointerCapture(e.pointerId); } catch(err){}
-    maze.drawing = true; maze.lx = p.x; maze.ly = p.y; mazeStroke(p.x, p.y);
+    maze.drawing = true; maze.lx = m.x; maze.ly = m.y; mazeStroke(p.x, p.y);
+    mazeMoveMouse(p.x, p.y);
   });
   mazeCanvas.addEventListener('pointermove', function(e){
     if (!maze.drawing || maze.done) return;
     e.preventDefault();
     var p = mazePos(e);
-    if (mazeHitsWall(p.x, p.y)){ maze.drawing = false; buzz(40); tone(200, 0.14, 'sine', 0.1, 0, 140); mazeRedraw(); return; }
+    if (mazeHitsWall(p.x, p.y)){
+      // bumped a hedge: the mouse hops back home, no penalty
+      maze.drawing = false; buzz(40); tone(200, 0.14, 'sine', 0.1, 0, 140); mazeRedraw();
+      mazeMoveMouse(maze.start.x, maze.start.y); return;
+    }
     mazeStroke(p.x, p.y);
+    mazeMoveMouse(p.x, p.y);
     var dx = p.x - maze.goal.x, dy = p.y - maze.goal.y;
     if (dx*dx + dy*dy < maze.goalR * maze.goalR) mazeWin();
   });
+  // lifting the finger mid-way: the mouse waits there and the trip continues
+  // from it on the next touch (only bumping a hedge sends it home)
   var mazeEnd = function(){ maze.drawing = false; };
   mazeCanvas.addEventListener('pointerup', mazeEnd);
   mazeCanvas.addEventListener('pointercancel', mazeEnd);
@@ -2874,12 +3072,18 @@
   // ══════════════════════════════════════════════════════════════
   addEventListener('resize', function(){
     if (current === 'puzzle' && pz.pic) pzLayout();
-    if (current === 'scratch' && sc.pic && !sc.done) scSetup();
+    if (current === 'scratch' && sc.pic){ if (sc.done) scSetup(false); else scSetup(true); }
     if (current === 'memory' && mem.deck.length) memLayout();
     if (current === 'paint') paintSize();
     if (current === 'odd' && oddBoard.children.length) oddLayout();
     if (current === 'maze') mazeSetup();
   });
+
+  // toddler-proofing: no pinch-zoom (iOS ignores user-scalable=no), no long-press
+  // context menu / image callout
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+  document.addEventListener('touchmove', function(e){ if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });
+  document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 
   // unlock audio + speech on the very first user gesture (needed on iOS/iPad)
   document.addEventListener('pointerdown', function(){ ctx(); primeSpeech(); }, true);
@@ -2894,6 +3098,8 @@
   markSzcChips();
   var _lay = 'list'; try { _lay = localStorage.getItem('sk_layout') || 'list'; } catch(e){}
   applyLayout(_lay === 'grid');
+  // a reload mid-game keeps the old "game" history entry; start clean on the hub
+  try { if (history.state && history.state.game) history.replaceState(null, ''); } catch(e){}
   show('hub');
 })();
 </script>
