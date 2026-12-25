@@ -156,7 +156,8 @@ After every edit:
    - **Zdrapka**: heavily dragging `pointermove` across `#scCanvas` reveals the picture
      (`#scBravo` shown, canvas faded out).
    - **Pary**: `.mzchip` gives 4 / 6 / 12 `.memCard`s; a test can read each `.memFace`'s emoji
-     to pair slots blind; matched pairs get `.matched`, all matched → `#memBravo`.
+     to pair slots blind; matched pairs get `.matched`, all matched → `#memBravo`
+     (leave ≥ 400 ms between pairs: the match is confirmed after 360 ms).
    - **Co słyszysz?**: `.lzchip` gives 2 / 3 / 4 `.lisTile`s; the correct tile carries
      `data-ok="1"` (the spoken prompt may be a question, not the word); wrong tile gets `.wrong`
      (no solve), correct → `#lisBravo`.
@@ -196,6 +197,23 @@ After every edit:
 
 ## Architecture notes (all inside index.html)
 
+- **Art direction ("every game is a place")**: no image files. The `ART` section (right before
+  `show()`) holds small SVG helpers (`tree`, `pine`, `palm`, `cloud`, `hill`, `alongHill`…),
+  `SCENES[screen] = { sky, gh, ground(), live() }` and `CARD_ART[cardId]()` (hub pictures).
+  `buildScene(name)` runs once per screen from `show()` and inserts a `.scene` (z-index −1,
+  no pointer events). `ground` uses an 800×500 box scaled by **height** (`gh` = % of the screen)
+  and centred with visible overflow: phones see x≈180–620, tablets the full −900…1700 hills, so
+  keep props near the middle and check portrait phone, 320 px, landscape phone and tablet.
+  `live` parts animate `transform`/`opacity` only; `prefers-reduced-motion` stops them.
+- **Look CSS** (the `LOOK` section, just before the landscape media query): each screen sets
+  `--ink` (its darkest scene colour), from which title/hint outlines and buttons take their
+  colour; `--paper`/`--edge` style tiles and chips. JS passes colours as `--c`
+  (piano keys, baskets, light pads) and CSS does the shading. Decor must not give away or
+  confuse a task (e.g. KOLORY's washing line is all white).
+- **Font**: Baloo 2 (weight 800, SIL OFL 1.1) is embedded as two tiny base64 woff2 subsets with
+  only basic Latin + Polish letters; a new non-Polish character falls back to a system font.
+- `mazeHedge()` paints the leafy hedges once per maze into an offscreen canvas; leaves stay within
+  the collision thickness `maze.t`.
 - `PHONEMES` — word bank: phoneme → `[word, emoji]` pairs (~130 words). Every word must have a
   clearly recognizable emoji. `MATCHERS` maps a phoneme to the letter groups that count as it
   inside a word (e.g. `Ż` matches both `ż` and `rz`).
