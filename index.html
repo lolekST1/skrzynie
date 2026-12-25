@@ -740,6 +740,15 @@
   #ageRow .sizes > button.sel { background:#ffcf3f; box-shadow:0 4px 0 #d3921a; }
   #ageNote:empty { display:none; }
   #ageNote { color:#6b5a80; text-shadow:none; line-height:1.2; min-height:0; }
+  /* group tabs stay at the top while the cards scroll */
+  #groupTabs { position:sticky; top:max(6px, env(safe-area-inset-top,0px)); z-index:6; flex:none; display:grid; grid-template-columns:repeat(5,1fr); gap:clamp(4px,1.4vw,10px); width:min(96vw,560px); padding:8px; background:var(--paper); border-radius:26px; box-shadow:0 6px 0 var(--edge), 0 14px 22px rgba(59,42,82,.28); }
+  .groupTab { min-width:0; border:0; padding:6px 0 5px; border-radius:20px; background:#efe6f7; color:var(--ink); font-family:inherit; font-weight:800; font-size:clamp(13px,3.9vw,19px); line-height:1.15; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:transform .15s; }
+  .groupTab svg { width:clamp(38px,11.500vw,60px); padding:5px; border-radius:16px; background:var(--c); box-shadow:inset 0 -4px 0 rgba(0,0,0,.14); }
+  .groupTab svg text { font-family:inherit; font-weight:800; }
+  .groupTab.sel { background:var(--d); color:#fff; box-shadow:0 4px 0 rgba(40,25,60,.45); }
+  .groupTab:active { transform:scale(.94); }
+  #groupName { flex:none; margin:18px 0 12px; font-weight:800; font-size:clamp(23px,6.4vw,34px); line-height:1.15; text-align:center; color:#fff; text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),1.5px 1.5px var(--ink),-1.5px 1.5px var(--ink),1.5px -1.5px var(--ink),-1.5px -1.5px var(--ink),0 4px var(--ink); }
+  .card[hidden] { display:none !important; }
   #cards { gap:16px; }
   .card { --a:#39b; --b:#28a; --ink:#234; position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(var(--a),var(--b)); border-radius:28px; padding:10px 18px 10px 12px; gap:14px;
     box-shadow:0 7px 0 var(--ink), 0 14px 20px rgba(40,30,60,.28), inset 0 0 0 4px rgba(255,255,255,.34); }
@@ -1175,6 +1184,9 @@
     .sizes.under { top: max(78px, env(safe-area-inset-top, 0px) + 72px); }
     #ageChips { position:relative; top:0; right:0; max-width:none; justify-content:center; }
     #ageRow { margin: 8px 0 2vh; padding:8px 14px 12px; }
+    #groupTabs { padding:5px; border-radius:20px; } .groupTab { flex-direction:row; justify-content:center; gap:6px; padding:4px; font-size:15px; border-radius:15px; } .groupTab svg { width:32px; padding:4px; border-radius:11px; }
+    #groupName { margin:12px 0 8px; font-size:22px; }
+    #cards:not(.grid) .card .ic { width:104px; } #cards:not(.grid) .card .lab { font-size:25px; }
     #tent { display:none; }
     .scene .line { top:4%; }
     .topbtn.homeBtn { width:44px; height:44px; }
@@ -1262,6 +1274,8 @@
       </div>
       <div id="ageNote"></div>
     </div>
+    <div id="groupTabs" role="group" aria-label="Rodzaje gier"></div>
+    <div id="groupName"></div>
     <div id="cards">
       <button id="cardChest" class="card">
         <span class="ic">🧰</span>
@@ -3129,6 +3143,46 @@
     if (Date.now() - hubShownAt < 450) return;
     applyLayout(!cardsEl.classList.contains('grid'));
   });
+
+  // hub groups: one shelf of games at a time, persisted (sk_group). Every card belongs to exactly one.
+  var GROUPS = [
+    { id:'words', tab:'Słowa', name:'Słowa i głoski', c:'#ff8f6b', d:'#b8432c', cards:['Chest','Listen','Rhyme','Frog','Letter'],
+      art:function(){ return pa_('M18 14H82Q94 14 94 26V58Q94 70 82 70H50L30 90V70H18Q6 70 6 58V26Q6 14 18 14Z','#fff') + el_(30,42,7,7,'#ff8f6b') + el_(50,42,7,7,'#ffc93c') + el_(70,42,7,7,'#5fc77a'); } },
+    { id:'numbers', tab:'Liczby', name:'Liczenie', c:'#ffc23d', d:'#a86410', cards:['Count','Monster','Doll','Stars','Shop','Clock'],
+      art:function(){ function b(x,y,c,n){ return rc_(x,y,40,40,8,c) + rc_(x,y,40,8,4,'#fff','opacity=".4"') + '<text x="' + (x + 20) + '" y="' + (y + 32) + '" text-anchor="middle" font-size="32" fill="#fff">' + n + '</text>'; } return b(30,8,'#e8604f',3) + b(8,50,'#3f97d6',1) + b(52,50,'#4fae5c',2); } },
+    { id:'memory', tab:'Pamięć', name:'Pamięć i spostrzegawczość', c:'#8f86ee', d:'#443b9c', cards:['Memory','Vanish','Simon','Shadow','Odd','Sort'],
+      art:function(){ return pa_('M4 50Q50 2 96 50Q50 98 4 50Z','#fff') + el_(50,50,22,22,'#3f97d6') + el_(50,50,11,11,'#1f1a5c') + el_(43,42,5,5,'#fff'); } },
+    { id:'logic', tab:'Logika', name:'Łamigłówki', c:'#6fcf85', d:'#23703c', cards:['Puzzle','Train','Mirror','Robot','Pipes','Maze'],
+      art:function(){ return pa_('M12 30H36Q30 10 47 10Q64 10 58 30H82V52Q98 46 98 62Q98 78 82 72V92H12V72Q30 78 30 62Q30 46 12 52Z','#ffd34d') + pa_('M12 30H36Q30 10 47 10Q64 10 58 30H82V38H12Z','#fff','opacity=".4"'); } },
+    { id:'play', tab:'Zabawa', name:'Zręczność i zabawa', c:'#ff8fbb', d:'#a02f68', cards:['Bubble','Whack','Basket','Tower','Scratch','Paint','Piano'],
+      art:function(){ return el_(50,50,42,42,'#fff') + pa_('M50 8A42 42 0 0 1 86.400 29Q64 32 50 50Q38 28 50 8Z','#e8604f') + pa_('M86.400 71A42 42 0 0 1 50 92Q58 70 50 50Q74 50 86.400 71Z','#3f97d6') + pa_('M13.600 71A42 42 0 0 1 13.600 29Q30 46 50 50Q32 60 13.600 71Z','#ffc93c') + el_(50,50,8,8,'#fff'); } }
+  ];
+  var hubEl = document.getElementById('hub'), groupTabs = document.getElementById('groupTabs'), groupName = document.getElementById('groupName');
+  GROUPS.forEach(function(g){
+    var b = document.createElement('button'); b.className = 'groupTab'; b.setAttribute('data-g', g.id);
+    b.style.setProperty('--c', g.c); b.style.setProperty('--d', g.d);
+    b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + g.art() + '</svg><span>' + g.tab + '</span>';
+    b.addEventListener('click', function(e){
+      e.preventDefault();
+      if (current !== 'hub' || Date.now() - hubShownAt < 450) return;
+      applyGroup(g.id); ctx(); sndChip(); say(g.name); // spoken: the youngest cannot read the tabs
+      // tabs stuck to the top: start the new shelf from its first card
+      var top = groupName.offsetTop - groupTabs.offsetHeight - 24;
+      if (hubEl.scrollTop > top) hubEl.scrollTop = top;
+    });
+    groupTabs.appendChild(b);
+  });
+  function applyGroup(id){
+    var g = GROUPS.filter(function(x){ return x.id === id; })[0] || GROUPS[0];
+    GROUPS.forEach(function(x){ x.cards.forEach(function(c){
+      var el = document.getElementById('card' + c); el.hidden = x !== g; if (x === g) cardsEl.appendChild(el);
+    }); });
+    Array.prototype.forEach.call(groupTabs.children, function(b){
+      var on = b.getAttribute('data-g') === g.id; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    groupName.textContent = g.name;
+    try { localStorage.setItem('sk_group', g.id); } catch(e){}
+  }
 
   // ══════════════════════════════════════════════════════════════
   //  CHEST GAME
@@ -6413,6 +6467,8 @@
 
   var _lay = 'list'; try { _lay = localStorage.getItem('sk_layout') || 'list'; } catch(e){}
   applyLayout(_lay === 'grid');
+  var _grp = null; try { _grp = localStorage.getItem('sk_group'); } catch(e){}
+  applyGroup(_grp);
   // a reload mid-game keeps the old "game" history entry; start clean on the hub
   try { if (history.state && history.state.game) history.replaceState(null, ''); } catch(e){}
   show('hub');
