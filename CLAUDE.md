@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project overview
 
 **Gierki** — a single-file HTML5 mini-game hub in Polish for a small child (~3 y.o.). The
-opening screen (`#hub`) is a menu of twenty-five cards leading to twenty-five mini-games; a 🏠 button in
+opening screen (`#hub`) is a menu of thirty cards leading to thirty mini-games; a 🏠 button in
 each game returns to the hub. All games share one juice toolkit (Web Audio sounds, canvas
 confetti/sparks, screen flash, `navigator.vibrate`, and `pl-PL` speech via the Web Speech API).
 
@@ -38,6 +38,11 @@ and sets the paint brush. Each game keeps its own chip row (`.sizes`) for fine-t
 | LUSTRO (`.mrchip`, `sk_mirror`) | 4×4 | 6×6 | 8×8 + choose the colour |
 | ROBOCIK (`.rbchip`, `sk_robot`) | arrows move at once, 3×3 | arrow program, 4×4 + rocks | 5×5, battery first |
 | KOSZYK (`.bkchip`, `sk_basket`) | slow, only fruit | skip non-fruit | a named group; a wrong catch costs one |
+| ZEGAR (`.ckchip`, `sk_clock`) | full hours, one hand | + half hours | both hands, 5-minute steps, 24 h |
+| CO ZNIKNĘŁO? (`.vnchip`, `sk_vanish`) | 3 pictures | 5 | 8, the rest gets shuffled |
+| RYMY (`.rmchip`, `sk_rhyme`) | 2 choices | 3 choices | find the rhyming pair among 5 |
+| WIEŻA (`.twchip`, `sk_tower`) | 5 floors, slow | 7 | 10, fast and precise |
+| RURKI (`.ppchip`, `sk_pipes`) | 3×3, only needed pipes | 4×4 + spare pipes | 5×5 |
 
 SKRZYNIE (speech therapy, parent-driven) and ZDRAPKA (sensory) have no levels.
 
@@ -122,6 +127,11 @@ Mini-games:
 - **LUSTRO** (`#mirrorGame`) — symmetry: fill in the right half of a mosaic, by tapping or sliding.
 - **ROBOCIK** (`#robotGame`) — first programming: arrows lead the robot to the rocket.
 - **KOSZYK** (`#basketGame`) — slide the basket and catch falling pictures until it is full.
+- **ZEGAR** (`#clockGame`) — drag the clock hands to the shown time; checked when the finger lifts.
+- **CO ZNIKNĘŁO?** (`#vanishGame`) — remember the stage, tap the hat, say what the curtain took.
+- **RYMY** (`#rhymeGame`) — find the picture whose name rhymes (names are printed under pictures).
+- **WIEŻA** (`#towerGame`) — tap to drop swinging floors; a miss just falls off, nothing is lost.
+- **RURKI** (`#pipesGame`) — tap pipes to turn them until water reaches the flower.
 
 PUZZLE, ZDRAPKA, PARY, CO SŁYSZYSZ?, BĄBELKI, CIENIE, STUKANKA, POLICZ!, CO NIE PASUJE? and
 LABIRYNT-goal draw pictures from the shared `PICS` array (~178 simple, bold, recognizable emoji +
@@ -221,6 +231,10 @@ After every edit:
      `.shop.need` / `.shop.paid`, `.robot.path` (a shortest solution as U/D/L/R; press `.rkey.<d>`,
      then `#robotGo` from level 2; 480 ms per step) and `.basket.items` (`{x, y, bad}` in
      `#basketField` px) give the solution. LUSTRO: `.mc.todo[data-k]`, `.` = must stay empty.
+   - **Zegar / Co zniknęło? / Rymy / Wieża / Rurki**: with `#test`, `__gierki.clock` (`h, m` now,
+     `th, tm` target; drag = pointer events on `#clockFace`), `.vanish.gone.e` (tap `.hatBtn`, wait
+     1.1 s), `#rhymeChoices [data-ok]`, `.tower` (`x` vs `topX`, in floor widths; tap when close) and
+     `.pipes.goal` / `.cells` (tap `.pc[data-i]` until equal) give the solution.
    - **Levels / age**: clicking `.agechip[data-age="9"]` sets `sk_maze=5`, `sk_liczby=20`,
      `sk_sort=0`, … ; open the page with `#test` to get `window.__gierki.maze()` (read-only maze
      state) and solve every maze level along a BFS path through cell centres, and check a
@@ -319,8 +333,8 @@ After every edit:
   `simon.seq` on a timer (guarded by `current === 'simon'`), then sets `simon.accept`;
   `simonInput()` checks each tap against `simon.step`, growing the sequence on success and
   forgivingly replaying on a mistake. Best length persists (`sk_simon`).
-- **`levelGame({name, cls, key, start})`** — shared plumbing of the ten newest games (POTWOREK
-  … KOSZYK): level chips 1/2/3 + storage, `next()`, `open()`,
+- **`levelGame({name, cls, key, start})`** — shared plumbing of the fifteen newest games
+  (POTWOREK … RURKI): level chips 1/2/3 + storage, `next()`, `open()`,
   `advance()` (post-win tap with the 600 ms grace) and `win(el, hint, word)`. Element ids follow
   `<name>Area/Bravo/Hint`. With no saved level it follows `sk_age`. Use it for further games;
   `nope(el)` is the gentle wrong-answer shake. Chips pressed by an age preset must not start a
@@ -338,6 +352,12 @@ After every edit:
   length; `robot.round` cancels a running program when a new round starts. A failed run keeps the
   program so the child can correct it.
 - **Koszyk**: rAF loop `bkStep` stops on 🏠 and after a win; `newBasket()` restarts it.
+- **Zegar**: at level 3 the nearer hand is taken; when both overlap, the one not yet right.
+- **Rymy**: `RHYMES` groups must rhyme when spoken; wrong answers never share the last two letters.
+- **Wieża**: rAF loop `twStep`; positions are in floor widths from the middle, `tower.shift` is the camera.
+- **Rurki**: a pipe is a bit set (1 up, 2 right, 4 down, 8 left); any connected route wins, not only
+  `pipes.goal`.
+- Class names are global: before adding a short one (`.c5`, `.n10`, `.pc`…) check it is not taken.
 - `MON_BODY`, `LOCO_G`, `FROG_G`, `ROBOT_G`, `BASKET_SVG`, `dollG()` are SVG characters shared by the games and their hub cards.
 - **Speech on iOS/iPad**: iOS ignores `speechSynthesis.speak()` unless first primed *inside* a
   user gesture — every prize speaks from a timer, so a document-level `pointerdown` capture
@@ -357,7 +377,8 @@ After every edit:
   `sk_simon` (ŚWIATŁA best at the 🐇 level; per-level bests in `sk_simon_best` JSON, level in
   `sk_simon_lv`), `sk_age`, `sk_maze`, `sk_bubble`, `sk_piano`, `sk_brush`, `sk_whack`,
   `sk_monster`, `sk_train`, `sk_doll`, `sk_stars`, `sk_letter`,
-  `sk_frog`, `sk_shop`, `sk_mirror`, `sk_robot`, `sk_basket` (levels 1–3),
+  `sk_frog`, `sk_shop`, `sk_mirror`, `sk_robot`, `sk_basket`,
+  `sk_clock`, `sk_vanish`, `sk_rhyme`, `sk_tower`, `sk_pipes` (levels 1–3),
   `sk_layout` (hub `list`/`grid` view),
   `sk_tts` (`1`/`0` — whether speech synthesis works).
 - **Hub layout**: a top-right toggle (`#layoutToggle`) switches `#cards` between the roomy list
