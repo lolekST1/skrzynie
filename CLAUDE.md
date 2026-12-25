@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project overview
 
 **Gierki** — a single-file HTML5 mini-game hub in Polish for a small child (~3 y.o.). The
-opening screen (`#hub`) is a menu of twenty cards leading to twenty mini-games; a 🏠 button in
+opening screen (`#hub`) is a menu of twenty-five cards leading to twenty-five mini-games; a 🏠 button in
 each game returns to the hub. All games share one juice toolkit (Web Audio sounds, canvas
 confetti/sparks, screen flash, `navigator.vibrate`, and `pl-PL` speech via the Web Speech API).
 
@@ -33,6 +33,11 @@ and sets the paint brush. Each game keeps its own chip row (`.sizes`) for fine-t
 | MATRIOSZKI (`.dlchip`, `sk_doll`) | 3 sizes | 5 sizes, up or down | 5 equal dolls with numbers to 60 |
 | GWIAZDKI (`.stchip`, `sk_stars`) | 4–7 stars, next one glows | 10–12 | 12–16, counting by twos |
 | LITERKI (`.ltchip`, `sk_letter`) | missing first letter | 3–4 letter words | 5–7 letters + 2 spare |
+| ŻABKA (`.fgchip`, `sk_frog`) | hop along, one tap = one syllable | choose 1–3 syllables | choose 2–5 |
+| SKLEPIK (`.spchip`, `sk_shop`) | 1 zł coins, price ≤ 4 | 1/2/5 zł, price ≤ 10 | notes too, prices < 50, or give change |
+| LUSTRO (`.mrchip`, `sk_mirror`) | 4×4 | 6×6 | 8×8 + choose the colour |
+| ROBOCIK (`.rbchip`, `sk_robot`) | arrows move at once, 3×3 | arrow program, 4×4 + rocks | 5×5, battery first |
+| KOSZYK (`.bkchip`, `sk_basket`) | slow, only fruit | skip non-fruit | a named group; a wrong catch costs one |
 
 SKRZYNIE (speech therapy, parent-driven) and ZDRAPKA (sensory) have no levels.
 
@@ -112,6 +117,11 @@ Mini-games:
 - **GWIAZDKI** (`#starsGame`) — dot-to-dot: tap or slide through numbered stars, a picture lights up.
 - **LITERKI** (`#letterGame`) — spell the pictured word with letter biscuits; tap the picture to
   hear the word again.
+- **ŻABKA** (`#frogGame`) — syllables: the frog jumps one lily pad per syllable of the word.
+- **SKLEPIK** (`#shopGame`) — tap coins to pay the exact price (tap a paid coin to take it back).
+- **LUSTRO** (`#mirrorGame`) — symmetry: fill in the right half of a mosaic, by tapping or sliding.
+- **ROBOCIK** (`#robotGame`) — first programming: arrows lead the robot to the rocket.
+- **KOSZYK** (`#basketGame`) — slide the basket and catch falling pictures until it is full.
 
 PUZZLE, ZDRAPKA, PARY, CO SŁYSZYSZ?, BĄBELKI, CIENIE, STUKANKA, POLICZ!, CO NIE PASUJE? and
 LABIRYNT-goal draw pictures from the shared `PICS` array (~178 simple, bold, recognizable emoji +
@@ -207,6 +217,10 @@ After every edit:
      `.letter.w` give the solution. A food tap is `pointerdown` + `pointerup`; a drag ends with
      `pointerup` over `#monsterBody`. Win = `#monsterBravo` / `#dollBravo` / `#starsBravo` / `#letterBravo`.
    - **Pociąg**: exactly one `#trainChoices .gTile` has `data-ok="1"` → `#trainBravo`.
+   - **Żabka / Sklepik / Lustro / Robocik / Koszyk**: with `#test`, `__gierki.frog.syl`,
+     `.shop.need` / `.shop.paid`, `.robot.path` (a shortest solution as U/D/L/R; press `.rkey.<d>`,
+     then `#robotGo` from level 2; 480 ms per step) and `.basket.items` (`{x, y, bad}` in
+     `#basketField` px) give the solution. LUSTRO: `.mc.todo[data-k]`, `.` = must stay empty.
    - **Levels / age**: clicking `.agechip[data-age="9"]` sets `sk_maze=5`, `sk_liczby=20`,
      `sk_sort=0`, … ; open the page with `#test` to get `window.__gierki.maze()` (read-only maze
      state) and solve every maze level along a BFS path through cell centres, and check a
@@ -305,8 +319,8 @@ After every edit:
   `simon.seq` on a timer (guarded by `current === 'simon'`), then sets `simon.accept`;
   `simonInput()` checks each tap against `simon.step`, growing the sequence on success and
   forgivingly replaying on a mistake. Best length persists (`sk_simon`).
-- **`levelGame({name, cls, key, start})`** — shared plumbing of the five newest games (POTWOREK,
-  POCIĄG, MATRIOSZKI, GWIAZDKI, LITERKI): level chips 1/2/3 + storage, `next()`, `open()`,
+- **`levelGame({name, cls, key, start})`** — shared plumbing of the ten newest games (POTWOREK
+  … KOSZYK): level chips 1/2/3 + storage, `next()`, `open()`,
   `advance()` (post-win tap with the 600 ms grace) and `win(el, hint, word)`. Element ids follow
   `<name>Area/Bravo/Hint`. With no saved level it follows `sk_age`. Use it for further games;
   `nope(el)` is the gentle wrong-answer shake. Chips pressed by an age preset must not start a
@@ -315,7 +329,16 @@ After every edit:
 - **Gwiazdki**: `STAR_PICS` outlines `{lv, w, c, p, eye}` in a 0–100 box; keep points ≥ ~12 units
   apart. A press on a wrong star shakes it and makes the next one glow; sliding never counts as wrong.
 - **Literki**: `SPELL_SHORT` / `SPELL_LONG`; the emoji must name exactly that word.
-- `MON_BODY`, `LOCO_G`, `dollG()` are SVG characters shared by the games and their hub cards.
+- **Żabka**: `SYLLABLES` is keyed by syllable count, words are split with `-`; a pad tap at levels
+  2–3 is the answer, then the frog hops there by itself (`frog.busy`).
+- **Sklepik**: `zl(n)` declines złoty/złote/złotych; coins 1–5, notes from 10.
+- **Lustro**: `MIRRORS` rows are the left half, edge → axis, letters from `MIR_COL`; the board is
+  square (rows = 2 × row length).
+- **Robocik**: `newRobot()` retries random boards until `robPath()` (BFS) gives a path of the wanted
+  length; `robot.round` cancels a running program when a new round starts. A failed run keeps the
+  program so the child can correct it.
+- **Koszyk**: rAF loop `bkStep` stops on 🏠 and after a win; `newBasket()` restarts it.
+- `MON_BODY`, `LOCO_G`, `FROG_G`, `ROBOT_G`, `BASKET_SVG`, `dollG()` are SVG characters shared by the games and their hub cards.
 - **Speech on iOS/iPad**: iOS ignores `speechSynthesis.speak()` unless first primed *inside* a
   user gesture — every prize speaks from a timer, so a document-level `pointerdown` capture
   listener calls `primeSpeech()` once. `say()` uses **default** rate/pitch and **no explicit
@@ -333,7 +356,8 @@ After every edit:
   `sk_liczby` (POLICZ! max), `sk_odd` (CO NIE PASUJE? grid size), `sk_sort` (KOLORY basket count),
   `sk_simon` (ŚWIATŁA best at the 🐇 level; per-level bests in `sk_simon_best` JSON, level in
   `sk_simon_lv`), `sk_age`, `sk_maze`, `sk_bubble`, `sk_piano`, `sk_brush`, `sk_whack`,
-  `sk_monster`, `sk_train`, `sk_doll`, `sk_stars`, `sk_letter` (levels 1–3),
+  `sk_monster`, `sk_train`, `sk_doll`, `sk_stars`, `sk_letter`,
+  `sk_frog`, `sk_shop`, `sk_mirror`, `sk_robot`, `sk_basket` (levels 1–3),
   `sk_layout` (hub `list`/`grid` view),
   `sk_tts` (`1`/`0` — whether speech synthesis works).
 - **Hub layout**: a top-right toggle (`#layoutToggle`) switches `#cards` between the roomy list
