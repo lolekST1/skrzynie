@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project overview
 
 **Gierki** — a single-file HTML5 mini-game hub in Polish for a small child (~3 y.o.). The
-opening screen (`#hub`) is a menu of thirty cards leading to thirty mini-games; a 🏠 button in
+opening screen (`#hub`) is a menu of thirty cards in five groups, leading to thirty mini-games; a 🏠 button in
 each game returns to the hub. All games share one juice toolkit (Web Audio sounds, canvas
 confetti/sparks, screen flash, `navigator.vibrate`, and `pl-PL` speech via the Web Speech API).
 
@@ -179,6 +179,8 @@ After every edit:
      (`.homeBtn`, pointerdown) returns to the hub (multiple `.homeBtn`s — scope to the game
      screen). Cards ignore clicks for 450 ms after returning to the hub (ghost-click guard), so
      wait ≥ 600 ms between 🏠 and the next card. Browser **back** also returns to the hub.
+   - **Grupy**: clicking each `.groupTab[data-g]` shows only its cards; together they are all 30, each
+     once. Hidden cards still react to `el.click()`, so check `offsetWidth` for visibility.
    - **Skrzynie**: picker requires ≥1 phoneme, 3 taps open the chest, `#pWord` shows only words
      matching the selected phonemes+positions, rapid mashing (10 fast taps) opens exactly once
      and never freezes, tap after the 800 ms grace advances to the next chest.
@@ -379,8 +381,12 @@ After every edit:
   `sk_monster`, `sk_train`, `sk_doll`, `sk_stars`, `sk_letter`,
   `sk_frog`, `sk_shop`, `sk_mirror`, `sk_robot`, `sk_basket`,
   `sk_clock`, `sk_vanish`, `sk_rhyme`, `sk_tower`, `sk_pipes` (levels 1–3),
-  `sk_layout` (hub `list`/`grid` view),
+  `sk_layout` (hub `list`/`grid` view), `sk_group` (open hub group),
   `sk_tts` (`1`/`0` — whether speech synthesis works).
+- **Hub groups**: `GROUPS` splits the cards into five shelves (Słowa / Liczby / Pamięć / Logika /
+  Zabawa); `#groupTabs` is sticky, `applyGroup(id)` shows one shelf (other cards get `hidden`) and
+  sets the card order; persists in `sk_group`. The tapped group's name is spoken for non-readers.
+  A new game's card must be added to exactly one group, otherwise it is always visible, unsorted.
 - **Hub layout**: a top-right toggle (`#layoutToggle`) switches `#cards` between the roomy list
   and a compact 2-column `.grid` (`applyLayout()`); the choice persists (`sk_layout`).
 - **iOS audio unlock**: a fresh `AudioContext` starts muted until a buffer actually plays —
