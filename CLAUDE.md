@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project overview
 
 **Gierki** — a single-file HTML5 mini-game hub in Polish for a small child (~3 y.o.). The
-opening screen (`#hub`) is a menu of fifteen cards leading to fifteen mini-games; a 🏠 button in
+opening screen (`#hub`) is a menu of twenty cards leading to twenty mini-games; a 🏠 button in
 each game returns to the hub. All games share one juice toolkit (Web Audio sounds, canvas
 confetti/sparks, screen flash, `navigator.vibrate`, and `pl-PL` speech via the Web Speech API).
 
@@ -28,6 +28,11 @@ and sets the paint brush. Each game keeps its own chip row (`.sizes`) for fine-t
 | STUKANKA (`.wzchip`, `sk_whack`) | 🐢 | 🐇 | 🚀 + 💣 (tapping one costs a point) |
 | LABIRYNT (`.mlchip`, `sk_maze`) | 1 (slalom) | 3 | 5 |
 | ŚWIATŁA (`.smchip`, `sk_simon_lv`) | 🐢 4 pads | 🐇 4 pads | 🚀 6 pads, fast |
+| POTWOREK (`.mochip`, `sk_monster`) | 1 item | 2 kinds, 1–3 of each | 3–4 kinds, order hides after ~4 s |
+| POCIĄG (`.tnchip`, `sk_train`) | ABAB | ABC / AAB / ABB / AABB | number sequences, gap anywhere |
+| MATRIOSZKI (`.dlchip`, `sk_doll`) | 3 sizes | 5 sizes, up or down | 5 equal dolls with numbers to 60 |
+| GWIAZDKI (`.stchip`, `sk_stars`) | 4–7 stars, next one glows | 10–12 | 12–16, counting by twos |
+| LITERKI (`.ltchip`, `sk_letter`) | missing first letter | 3–4 letter words | 5–7 letters + 2 spare |
 
 SKRZYNIE (speech therapy, parent-driven) and ZDRAPKA (sensory) have no levels.
 
@@ -99,6 +104,14 @@ Mini-games:
   (`SIMON_COLORS`/`SIMON_TONES`); child repeats it. Correct round → celebrate + sequence grows;
   a mistake is toddler-forgiving (gentle buzz, replays the same sequence — no game over). Best
   length persists (`sk_simon`).
+- **POTWOREK** (`#monsterGame`) — feed the monster exactly what its speech bubble asks for: drag
+  food to it or just tap the food. At level 3 the bubble turns into `?`; tapping it peeks.
+- **POCIĄG** (`#trainGame`) — which wagon fits the gap? Correct → the train drives away.
+- **MATRIOSZKI** (`#dollGame`) — tap nesting dolls in order (size, or number at level 3); each hops
+  onto the upper shelf.
+- **GWIAZDKI** (`#starsGame`) — dot-to-dot: tap or slide through numbered stars, a picture lights up.
+- **LITERKI** (`#letterGame`) — spell the pictured word with letter biscuits; tap the picture to
+  hear the word again.
 
 PUZZLE, ZDRAPKA, PARY, CO SŁYSZYSZ?, BĄBELKI, CIENIE, STUKANKA, POLICZ!, CO NIE PASUJE? and
 LABIRYNT-goal draw pictures from the shared `PICS` array (~178 simple, bold, recognizable emoji +
@@ -188,6 +201,12 @@ After every edit:
      try both gap orientations since `maze.flip` is random).
    - **Światła**: `#simonPads .simPad` has 4 pads (6 at level 🚀); watch the `.lit` flash order (record via
      MutationObserver until `#simonPads.wait`), replay that order → `#simonBravo`.
+   - **Potworek / Matrioszki / Gwiazdki / Literki**: with `#test`, `__gierki.monster.order`
+     (`{f:[emoji…], need, got}`), `.doll.want` (`{v}` in tap order ↔ `.dollB[data-v]`),
+     `.star.pic.p` (points in 0–100 units; the SVG viewBox starts at −8 and is 116 wide) and
+     `.letter.w` give the solution. A food tap is `pointerdown` + `pointerup`; a drag ends with
+     `pointerup` over `#monsterBody`. Win = `#monsterBravo` / `#dollBravo` / `#starsBravo` / `#letterBravo`.
+   - **Pociąg**: exactly one `#trainChoices .gTile` has `data-ok="1"` → `#trainBravo`.
    - **Levels / age**: clicking `.agechip[data-age="9"]` sets `sk_maze=5`, `sk_liczby=20`,
      `sk_sort=0`, … ; open the page with `#test` to get `window.__gierki.maze()` (read-only maze
      state) and solve every maze level along a BFS path through cell centres, and check a
@@ -286,6 +305,17 @@ After every edit:
   `simon.seq` on a timer (guarded by `current === 'simon'`), then sets `simon.accept`;
   `simonInput()` checks each tap against `simon.step`, growing the sequence on success and
   forgivingly replaying on a mistake. Best length persists (`sk_simon`).
+- **`levelGame({name, cls, key, start})`** — shared plumbing of the five newest games (POTWOREK,
+  POCIĄG, MATRIOSZKI, GWIAZDKI, LITERKI): level chips 1/2/3 + storage, `next()`, `open()`,
+  `advance()` (post-win tap with the 600 ms grace) and `win(el, hint, word)`. Element ids follow
+  `<name>Area/Bravo/Hint`. With no saved level it follows `sk_age`. Use it for further games;
+  `nope(el)` is the gentle wrong-answer shake. Chips pressed by an age preset must not start a
+  round or speak while the hub is showing (`current === name`).
+- **Potworek**: `FOODS` holds Polish forms `[emoji, accusative singular, plural 2–4, feminine]`.
+- **Gwiazdki**: `STAR_PICS` outlines `{lv, w, c, p, eye}` in a 0–100 box; keep points ≥ ~12 units
+  apart. A press on a wrong star shakes it and makes the next one glow; sliding never counts as wrong.
+- **Literki**: `SPELL_SHORT` / `SPELL_LONG`; the emoji must name exactly that word.
+- `MON_BODY`, `LOCO_G`, `dollG()` are SVG characters shared by the games and their hub cards.
 - **Speech on iOS/iPad**: iOS ignores `speechSynthesis.speak()` unless first primed *inside* a
   user gesture — every prize speaks from a timer, so a document-level `pointerdown` capture
   listener calls `primeSpeech()` once. `say()` uses **default** rate/pitch and **no explicit
@@ -303,6 +333,7 @@ After every edit:
   `sk_liczby` (POLICZ! max), `sk_odd` (CO NIE PASUJE? grid size), `sk_sort` (KOLORY basket count),
   `sk_simon` (ŚWIATŁA best at the 🐇 level; per-level bests in `sk_simon_best` JSON, level in
   `sk_simon_lv`), `sk_age`, `sk_maze`, `sk_bubble`, `sk_piano`, `sk_brush`, `sk_whack`,
+  `sk_monster`, `sk_train`, `sk_doll`, `sk_stars`, `sk_letter` (levels 1–3),
   `sk_layout` (hub `list`/`grid` view),
   `sk_tts` (`1`/`0` — whether speech synthesis works).
 - **Hub layout**: a top-right toggle (`#layoutToggle`) switches `#cards` between the roomy list
